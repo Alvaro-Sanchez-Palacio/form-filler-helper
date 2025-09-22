@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LS FR Helper</title>
+    <link rel="stylesheet" href="sidebar.css">
+</head>
+<body>
+    <div class="sidebar-container">
+        <header class="sidebar-header">
+            <h1>LS FR Helper</h1>
+            <div class="header-actions">
+                <button class="add-btn" id="add-email-btn" title="Add Email">+</button>
+                <button class="header-import-btn" id="import-csv-btn" title="Import CSV">📁</button>
+                <button class="export-btn" id="export-csv-btn" title="Export CSV">💾</button>
+            </div>
+        </header>
+        
+
+        <div class="form-integration-info">
+            <p>💡 Click on any email item to fill the form with that person's data</p>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search emails...">
+        </div>
+
+        <div class="email-list" id="email-list">
+            <!-- Email items will be rendered here -->
+        </div>
+
+        <div class="sidebar-footer">
+            <p id="email-count">0 emails</p>
+        </div>
+    </div>
+
+    <!-- Add/Edit Email Modal -->
+    <div class="modal" id="email-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Add Email</h2>
+                <button class="close-btn" id="close-modal">&times;</button>
+            </div>
+            <form id="email-form">
+                <div class="form-group">
+                    <label for="email-address">Email Address *</label>
+                    <input type="email" id="email-address" required>
+                </div>
+                <div class="form-group">
+                    <label for="family-name">Family Name *</label>
+                    <input type="text" id="family-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="first-name">First Name *</label>
+                    <input type="text" id="first-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="usage-name">Usage Name</label>
+                    <input type="text" id="usage-name">
+                </div>
+                <div class="form-group">
+                    <label for="birth-date">Birth Date</label>
+                    <input type="date" id="birth-date">
+                </div>
+                <div class="form-group">
+                    <label for="postal-code">Postal Code</label>
+                    <input type="text" id="postal-code">
+                </div>
+                <div class="form-group">
+                    <label for="tax-income">Tax Income</label>
+                    <input type="number" id="tax-income">
+                </div>
+                <div class="form-group">
+                    <label for="tax-shares">Tax Shares</label>
+                    <input type="number" id="tax-shares">
+                </div>
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category">
+                        <option value="work">Work</option>
+                        <option value="personal">Personal</option>
+                        <option value="newsletter">Newsletter</option>
+                        <option value="social">Social</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="cancel-btn" id="cancel-email">Cancel</button>
+                    <button type="submit" class="save-btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CSV Import Modal -->
+    <div class="modal compact-modal" id="csv-import-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📁 Import CSV</h2>
+                <button class="close-btn" id="close-csv-modal">&times;</button>
+            </div>
+            <div class="csv-import-content">
+                <div class="format-info">
+                    <details>
+                        <summary>Required columns</summary>
+                        <div class="format-details">
+                            <p><strong>Required:</strong> email, family-name, first-name</p>
+                            <p><strong>Optional:</strong> individual-type, title, domicile, postal-code, tax-income, usage-name, birth-date, tax-shares, vehicle-type, national-type, vehicle-category, make, model, energy-type, acquisition-type, acquisition-cost, order-number, order-date, battery-value, invoice-date, order-document</p>
+                        </div>
+                    </details>
+                </div>
+                
+                <div class="file-upload-area" id="csv-drop-zone">
+                    <div class="upload-icon">📄</div>
+                    <p>Drop CSV file here or click to browse</p>
+                    <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display: none;">
+                </div>
+                
+                <div class="import-options">
+                    <div class="checkbox-row">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="replace-existing">
+                            <span class="checkmark"></span>
+                            Replace existing
+                        </label>
+                    </div>
+                    <div class="checkbox-row">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="skip-duplicates" checked>
+                            <span class="checkmark"></span>
+                            Skip duplicates
+                        </label>
+                    </div>
+                </div>
+                
+                <button class="import-btn" id="process-csv-btn">Import</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <script src="sidebar.js"></script>
+</body>
+</html>

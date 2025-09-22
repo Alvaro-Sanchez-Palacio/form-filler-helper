@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Page for LS FR Helper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .form-section {
+            background: #f5f5f5;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #007cba;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #005a87;
+        }
+        .instructions {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test Page for LS FR Helper Extension</h1>
+    
+    <div class="instructions">
+        <h3>Instructions:</h3>
+        <ol>
+            <li>Make sure the LS FR Helper extension is loaded and enabled</li>
+            <li>Click the extension icon to open the sidebar</li>
+            <li>Add some emails to the sidebar or import from CSV</li>
+            <li>Click on any email in the sidebar to fill the form below</li>
+        </ol>
+    </div>
+
+    <div class="form-section">
+        <h2>Test Form</h2>
+        <form>
+            <div class="form-group">
+                <label for="address">Email Address:</label>
+                <input type="email" id="address" name="address">
+            </div>
+            
+            <div class="form-group">
+                <label for="family_name">Family Name:</label>
+                <input type="text" id="family_name" name="family_name">
+            </div>
+            
+            <div class="form-group">
+                <label for="first_name">First Name:</label>
+                <input type="text" id="first_name" name="first_name">
+            </div>
+            
+            <div class="form-group">
+                <label for="usage_name">Usage Name:</label>
+                <input type="text" id="usage_name" name="usage_name">
+            </div>
+            
+            <div class="form-group">
+                <label for="birth_date">Birth Date:</label>
+                <input type="date" id="birth_date" name="birth_date">
+            </div>
+            
+            <div class="form-group">
+                <label for="postal_code">Postal Code:</label>
+                <input type="text" id="postal_code" name="postal_code">
+            </div>
+            
+            <div class="form-group">
+                <label for="tax_income">Tax Income:</label>
+                <input type="number" id="tax_income" name="tax_income">
+            </div>
+            
+            <div class="form-group">
+                <label for="tax_shares">Tax Shares:</label>
+                <input type="number" id="tax_shares" name="tax_shares">
+            </div>
+            
+            <div class="form-group">
+                <label for="individual-type">Individual Type:</label>
+                <div id="individual-type">
+                    <input type="radio" id="individual" name="individual-type" value="individual">
+                    <label for="individual">Individual</label>
+                    <input type="radio" id="company" name="individual-type" value="company">
+                    <label for="company">Company</label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="title">Title:</label>
+                <div id="title">
+                    <input type="radio" id="mr" name="title" value="mr">
+                    <label for="mr">Mr.</label>
+                    <input type="radio" id="mrs" name="title" value="mrs">
+                    <label for="mrs">Mrs.</label>
+                    <input type="radio" id="ms" name="title" value="ms">
+                    <label for="ms">Ms.</label>
+                </div>
+            </div>
+            
+            <button type="button" onclick="clearForm()">Clear Form</button>
+            <button type="button" onclick="fillSampleData()">Fill Sample Data</button>
+        </form>
+    </div>
+
+    <script>
+        function clearForm() {
+            document.querySelectorAll('input').forEach(input => {
+                if (input.type === 'radio' || input.type === 'checkbox') {
+                    input.checked = false;
+                } else {
+                    input.value = '';
+                }
+            });
+        }
+
+        function fillSampleData() {
+            document.getElementById('address').value = 'john.doe@example.com';
+            document.getElementById('family_name').value = 'Doe';
+            document.getElementById('first_name').value = 'John';
+            document.getElementById('usage_name').value = 'Johnny';
+            document.getElementById('birth_date').value = '1990-01-01';
+            document.getElementById('postal_code').value = '75001';
+            document.getElementById('tax_income').value = '50000';
+            document.getElementById('tax_shares').value = '1';
+            document.getElementById('individual').checked = true;
+            document.getElementById('mr').checked = true;
+        }
+    </script>
+</body>
+</html>
