@@ -35,6 +35,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Safari extension version
 - Edge extension version
 
+## [0.0.2] - 2024-12-19
+
+### Added
+- **Flexible CSV Import**: Removed required column validation - now accepts any CSV headers
+- **Enhanced Form Field Detection**: Improved field matching for checkboxes, radio buttons, and dropdowns
+- **Better Error Handling**: Added comprehensive Chrome API availability checks and error messages
+- **Debug Logging**: Added detailed console logging for form filling process troubleshooting
+
+### Fixed
+- **CSV Column Count Mismatches**: Improved CSV parser to handle malformed rows gracefully
+- **Dropdown Selection**: Fixed select element handling to properly match option values vs text content
+- **Checkbox Groups**: Enhanced checkbox group detection and value matching (checked/unchecked, true/false, 1/0, yes/no)
+- **Radio Button Groups**: Improved radio button matching by ID, value, and positional selection
+- **Field Detection Priority**: Reordered field detection strategies to prioritize group detection over individual element matching
+- **Chrome Extension Messaging**: Fixed "Error sending message" issues with better API availability checks
+
+### Improved
+- **Form Filling Accuracy**: Now properly handles all form field types with intelligent value matching
+- **CSV Data Variety**: Updated test data with more diverse checkbox/radio button patterns
+- **User Experience**: Better error messages and success notifications
+- **Code Quality**: Enhanced error handling and debugging capabilities
+
+### Technical Details
+- **CSV Parser**: Added proper quoted field handling and column count normalization
+- **Field Matching**: Enhanced strategies for checkbox, radio, and select element detection
+- **Value Matching**: Improved boolean value recognition and option selection logic
+- **Event Handling**: Proper change event dispatching for all form field types
+
 ## [0.0.1] - 2024-12-19
 
 ### Added

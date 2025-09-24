@@ -2,7 +2,7 @@
 
 A Chrome extension that provides automated form filling functionality to help users quickly populate web forms with their stored personal and contact information.
 
-**Version 0.0.1** - Initial Release
+**Version 0.0.2** - Enhanced Form Filling
 
 ## Features
 
@@ -133,6 +133,14 @@ If you encounter any issues or have questions:
 3. Include browser version, extension version, and steps to reproduce
 
 ## Changelog
+
+### Version 0.0.2 (Enhanced Form Filling)
+- **Flexible CSV Import**: Removed required column validation - accepts any CSV headers
+- **Enhanced Form Field Detection**: Improved checkbox, radio button, and dropdown handling
+- **Better Error Handling**: Comprehensive Chrome API checks and user-friendly error messages
+- **Fixed Form Filling Issues**: Proper handling of all form field types with intelligent value matching
+- **Improved CSV Parser**: Handles malformed rows and quoted fields gracefully
+- **Debug Logging**: Detailed console logging for troubleshooting
 
 ### Version 0.0.1 (Initial Release)
 - Initial release of Form Filler Helper Extension
