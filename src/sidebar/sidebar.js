@@ -17,6 +17,9 @@ class NotificationSystem {
         `;
 
         container.appendChild(notification);
+        
+        // Show top alert if there are multiple notifications
+        this.updateTopAlert();
 
         // Auto-close after 5 seconds
         setTimeout(() => {
@@ -35,7 +38,70 @@ class NotificationSystem {
                 if (notification.parentNode) {
                     notification.parentNode.removeChild(notification);
                 }
+                // Update top alert after closing
+                this.updateTopAlert();
             }, 300);
+        }
+    }
+
+    static closeAll() {
+        const container = document.getElementById('notification-container');
+        if (!container) return;
+
+        const notifications = container.querySelectorAll('.notification');
+        notifications.forEach(notification => {
+            notification.classList.add('closing');
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        });
+
+        // Hide top alert after closing all
+        this.hideTopAlert();
+    }
+
+    static updateTopAlert() {
+        const container = document.getElementById('notification-container');
+        const topAlert = document.getElementById('top-alert');
+        
+        if (!container || !topAlert) return;
+
+        const notifications = container.querySelectorAll('.notification:not(.closing)');
+        
+        if (notifications.length > 1) {
+            this.showTopAlert();
+        } else {
+            this.hideTopAlert();
+        }
+    }
+
+    static showTopAlert() {
+        const topAlert = document.getElementById('top-alert');
+        const container = document.getElementById('notification-container');
+        
+        if (topAlert) {
+            topAlert.classList.remove('hidden');
+            topAlert.classList.add('show');
+        }
+        
+        if (container) {
+            container.classList.add('with-top-alert');
+        }
+    }
+
+    static hideTopAlert() {
+        const topAlert = document.getElementById('top-alert');
+        const container = document.getElementById('notification-container');
+        
+        if (topAlert) {
+            topAlert.classList.remove('show');
+            topAlert.classList.add('hidden');
+        }
+        
+        if (container) {
+            container.classList.remove('with-top-alert');
         }
     }
 
@@ -120,6 +186,11 @@ class FormDataSidebar {
             if (e.target.classList.contains('notification-close')) {
                 NotificationSystem.close(e.target);
             }
+        });
+
+        // Close all notifications button
+        document.getElementById('close-all-notifications').addEventListener('click', () => {
+            NotificationSystem.closeAll();
         });
 
         // Process CSV button
