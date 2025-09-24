@@ -328,13 +328,13 @@ function fillFormWithData(formData) {
                             highlightField(matchResult.matchedOption);
                             fieldsFilled++;
                             console.log(`✅ Radio/Checkbox: ${field.name} = ${matchResult.matchedValue} (matched from ${value})`);
-+                        } else if (field.type === 'checkbox' && (matchResult.setChecked === true || matchResult.setChecked === false)) {
-+                            // Single checkbox without name-group: set directly
-+                            field.checked = matchResult.setChecked === true;
-+                            field.dispatchEvent(new Event('change', { bubbles: true }));
-+                            highlightField(field);
-+                            fieldsFilled++;
-+                            console.log(`✅ Checkbox: ${field.id || field.name} set to ${field.checked}`);
+                        } else if (field.type === 'checkbox' && (matchResult.setChecked === true || matchResult.setChecked === false)) {
+                            // Single checkbox without name-group: set directly
+                            field.checked = matchResult.setChecked === true;
+                            field.dispatchEvent(new Event('change', { bubbles: true }));
+                            highlightField(field);
+                            fieldsFilled++;
+                            console.log(`✅ Checkbox: ${field.id || field.name} set to ${field.checked}`);
                         }
                     } else {
                         console.log(`⚠️ No matching option found for ${field.name || field.id} with value: ${value}`);
