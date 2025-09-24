@@ -275,12 +275,12 @@ function matchFormValue(field, value, isRadioGroup) {
 // Listen for messages from the sidebar
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     switch (request.action) {
-        case 'fillForm':
-            const result = fillFormWithData(request.data);
-            sendResponse(result);
-            break;
-        default:
-            sendResponse({ error: 'Unknown action' });
+    case 'fillForm':
+        const result = fillFormWithData(request.data);
+        sendResponse(result);
+        break;
+    default:
+        sendResponse({ error: 'Unknown action' });
     }
 });
 

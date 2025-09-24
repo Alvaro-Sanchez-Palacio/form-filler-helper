@@ -34,10 +34,6 @@ module.exports = {
     new CopyPlugin({
       patterns: [
         {
-          from: 'manifest.json',
-          to: 'manifest.json'
-        },
-        {
           from: 'src/sidebar/sidebar.html',
           to: 'sidebar.html'
         },
@@ -50,8 +46,26 @@ module.exports = {
           to: 'icons'
         },
         {
-          from: 'data',
-          to: 'data'
+          from: 'manifest.json',
+          to: 'manifest.json',
+          transform(content) {
+            const manifest = JSON.parse(content.toString());
+            // Fix paths in manifest for built files
+            manifest.content_scripts[0].js = ['sidebar-content.js'];
+            manifest.side_panel.default_path = 'sidebar.html';
+            manifest.background.service_worker = 'background.js';
+            manifest.action.default_icon = {
+              "16": "icons/icon16.png",
+              "48": "icons/icon48.png",
+              "128": "icons/icon128.png"
+            };
+            manifest.icons = {
+              "16": "icons/icon16.png",
+              "48": "icons/icon48.png",
+              "128": "icons/icon128.png"
+            };
+            return JSON.stringify(manifest, null, 2);
+          }
         }
       ]
     })

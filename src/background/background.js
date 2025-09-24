@@ -86,45 +86,45 @@ chrome.action.onClicked.addListener(async (tab) => {
 if (typeof chrome.runtime !== 'undefined' && chrome.runtime.onMessage) {
     chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         switch (request.action) {
-            case 'openSidebar':
-                if (sender.tab && chrome.sidePanel && chrome.sidePanel.open) {
-                    chrome.sidePanel.open({ tabId: sender.tab.id });
-                }
-                sendResponse({ success: true });
-                break;
+        case 'openSidebar':
+            if (sender.tab && chrome.sidePanel && chrome.sidePanel.open) {
+                chrome.sidePanel.open({ tabId: sender.tab.id });
+            }
+            sendResponse({ success: true });
+            break;
 
-            case 'getPageEmails':
-                // Forward to content script
-                if (chrome.tabs && chrome.tabs.query && chrome.tabs.sendMessage) {
-                    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-                        if (tabs[0]) {
-                            chrome.tabs.sendMessage(tabs[0].id, request, (response) => {
-                                sendResponse(response);
-                            });
-                        }
-                    });
-                } else {
-                    sendResponse({ error: 'Chrome tabs API not available' });
-                }
-                return true; // Keep message channel open for async response
+        case 'getPageEmails':
+            // Forward to content script
+            if (chrome.tabs && chrome.tabs.query && chrome.tabs.sendMessage) {
+                chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+                    if (tabs[0]) {
+                        chrome.tabs.sendMessage(tabs[0].id, request, (response) => {
+                            sendResponse(response);
+                        });
+                    }
+                });
+            } else {
+                sendResponse({ error: 'Chrome tabs API not available' });
+            }
+            return true; // Keep message channel open for async response
 
-            case 'insertEmail':
-                // Forward to content script
-                if (chrome.tabs && chrome.tabs.query && chrome.tabs.sendMessage) {
-                    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-                        if (tabs[0]) {
-                            chrome.tabs.sendMessage(tabs[0].id, request, (response) => {
-                                sendResponse(response);
-                            });
-                        }
-                    });
-                } else {
-                    sendResponse({ error: 'Chrome tabs API not available' });
-                }
-                return true; // Keep message channel open for async response
+        case 'insertEmail':
+            // Forward to content script
+            if (chrome.tabs && chrome.tabs.query && chrome.tabs.sendMessage) {
+                chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+                    if (tabs[0]) {
+                        chrome.tabs.sendMessage(tabs[0].id, request, (response) => {
+                            sendResponse(response);
+                        });
+                    }
+                });
+            } else {
+                sendResponse({ error: 'Chrome tabs API not available' });
+            }
+            return true; // Keep message channel open for async response
 
-            default:
-                sendResponse({ error: 'Unknown action' });
+        default:
+            sendResponse({ error: 'Unknown action' });
         }
     });
 } else {
@@ -138,36 +138,36 @@ if (typeof chrome.runtime !== 'undefined' && chrome.runtime.onMessage) {
 if (typeof chrome.contextMenus !== 'undefined' && chrome.contextMenus.onClicked) {
     chrome.contextMenus.onClicked.addListener((info, tab) => {
         switch (info.menuItemId) {
-            case 'addEmailToSidebar':
-                // Check if selection looks like an email
-                const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/;
-                if (emailRegex.test(info.selectionText)) {
-                    // Store the email temporarily and open sidebar
-                    chrome.storage.local.set({
-                        pendingEmail: {
-                            address: info.selectionText.trim(),
-                            name: info.selectionText.trim().split('@')[0],
-                            category: 'other'
-                        }
-                    });
-                    if (chrome.sidePanel && chrome.sidePanel.open) {
-                        chrome.sidePanel.open({ tabId: tab.id });
+        case 'addEmailToSidebar':
+            // Check if selection looks like an email
+            const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/;
+            if (emailRegex.test(info.selectionText)) {
+                // Store the email temporarily and open sidebar
+                chrome.storage.local.set({
+                    pendingEmail: {
+                        address: info.selectionText.trim(),
+                        name: info.selectionText.trim().split('@')[0],
+                        category: 'other'
                     }
-                }
-                break;
-
-            case 'openEmailSidebar':
-                // Open sidebar for context menu
-                const tabId = tab.id;
-                console.log('Opening sidebar from context menu for tab:', tabId);
-                
+                });
                 if (chrome.sidePanel && chrome.sidePanel.open) {
-                    chrome.sidePanel.open({ tabId });
-                    console.log('Successfully opened sidebar from context menu');
-                } else {
-                    console.error('chrome.sidePanel.open not available');
+                    chrome.sidePanel.open({ tabId: tab.id });
                 }
-                break;
+            }
+            break;
+
+        case 'openEmailSidebar':
+            // Open sidebar for context menu
+            const tabId = tab.id;
+            console.log('Opening sidebar from context menu for tab:', tabId);
+                
+            if (chrome.sidePanel && chrome.sidePanel.open) {
+                chrome.sidePanel.open({ tabId });
+                console.log('Successfully opened sidebar from context menu');
+            } else {
+                console.error('chrome.sidePanel.open not available');
+            }
+            break;
         }
     });
 } else {
@@ -178,24 +178,24 @@ if (typeof chrome.contextMenus !== 'undefined' && chrome.contextMenus.onClicked)
 if (typeof chrome.commands !== 'undefined' && chrome.commands.onCommand) {
     chrome.commands.onCommand.addListener((command) => {
         switch (command) {
-            case 'open-sidebar':
-                if (chrome.tabs && chrome.tabs.query) {
-                    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-                        if (tabs[0]) {
-                            const tabId = tabs[0].id;
+        case 'open-sidebar':
+            if (chrome.tabs && chrome.tabs.query) {
+                chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+                    if (tabs[0]) {
+                        const tabId = tabs[0].id;
                             
-                            // Always try to open the sidebar
-                            console.log('Opening sidebar from keyboard shortcut for tab:', tabId);
-                            if (chrome.sidePanel && chrome.sidePanel.open) {
-                                chrome.sidePanel.open({ tabId });
-                                console.log('Successfully opened sidebar from keyboard shortcut');
-                            } else {
-                                console.error('chrome.sidePanel.open not available');
-                            }
+                        // Always try to open the sidebar
+                        console.log('Opening sidebar from keyboard shortcut for tab:', tabId);
+                        if (chrome.sidePanel && chrome.sidePanel.open) {
+                            chrome.sidePanel.open({ tabId });
+                            console.log('Successfully opened sidebar from keyboard shortcut');
+                        } else {
+                            console.error('chrome.sidePanel.open not available');
                         }
-                    });
-                }
-                break;
+                    }
+                });
+            }
+            break;
         }
     });
 } else {

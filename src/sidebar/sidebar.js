@@ -38,10 +38,10 @@ class NotificationSystem {
 
     static getDefaultTitle(type) {
         switch (type) {
-            case 'success': return 'Success';
-            case 'error': return 'Error';
-            case 'warning': return 'Warning';
-            default: return 'Information';
+        case 'success': return 'Success';
+        case 'error': return 'Error';
+        case 'warning': return 'Warning';
+        default: return 'Information';
         }
     }
 }
