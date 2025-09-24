@@ -1,88 +1,140 @@
 # LS FR Helper Extension
 
-A browser extension that opens a sidebar with a list that can be loaded from a CSV file, containing data samples for easy form filling.
+A Chrome extension that provides automated form filling functionality to help users quickly populate web forms with their stored personal and contact information.
 
-## 🎯 Features
+## Features
 
-- ✅ **Sidebar Interface**: Opens a dedicated sidebar panel
-- ✅ **CSV Data Loading**: Load data samples from CSV files
-- ✅ **Data Samples**: Pre-loaded data for quick form filling
-- ✅ **Easy Access**: Quick access to frequently used data
-- ✅ **Form Integration**: Works with web forms for data entry
+- **Automated Form Filling**: Fill forms across any website with a single click
+- **CSV Import/Export**: Import contact data from CSV files or export existing data
+- **Sidebar Interface**: Clean, accessible sidebar for managing contacts
+- **Smart Field Detection**: Automatically detects form fields using multiple strategies
+- **Radio Button Support**: Properly handles radio button groups
+- **Notification System**: User-friendly notifications for all actions
 
-## 🚀 Installation
+## Installation
 
-1. **Open Chrome Extensions:**
-   - Go to `chrome://extensions/`
-   - Enable "Developer mode" (top right toggle)
+### Development Setup
 
-2. **Load the Extension:**
-   - Click "Load unpacked"
-   - Select this `lsfr-helper-extension` folder
-   - The extension will appear in your extensions list
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/yourusername/lsfr-helper-extension.git
+   cd lsfr-helper-extension
+   ```
 
-3. **Access the Sidebar:**
-   - Click the extension icon in your browser toolbar
-   - The sidebar will open on the right side of your browser
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-## 📖 Usage
+3. Build the extension:
+   ```bash
+   npm run build
+   ```
 
-### Opening the Sidebar
-1. **Click the extension icon** in your browser toolbar
-2. **Sidebar opens** on the right side of your browser
-3. **Browse the data list** in the sidebar
+4. Load the extension in Chrome:
+   - Open Chrome and go to `chrome://extensions/`
+   - Enable "Developer mode"
+   - Click "Load unpacked" and select the `dist` folder
 
-### Loading CSV Data
-1. **Prepare your CSV file** with the required data structure
-2. **Use the load functionality** in the sidebar
-3. **Data will be displayed** in the sidebar list
+### Production Installation
 
-### Using Data Samples
-1. **Select data** from the sidebar list
-2. **Click to use** the selected data
-3. **Data will be applied** to the current form (if applicable)
+1. Download the latest release from the [Releases page](https://github.com/yourusername/lsfr-helper-extension/releases)
+2. Extract the ZIP file
+3. Follow the same loading steps as development setup
 
-## 🔧 Technical Details
+## Usage
 
-- **Manifest Version**: 3
-- **Permissions**: activeTab, storage, sidePanel, contextMenus, commands
-- **Host Permissions**: All URLs
-- **Content Scripts**: Runs on all websites
-- **Background Service Worker**: Handles extension logic
-- **Sidebar Panel**: Dedicated UI panel
+1. **Open the Extension**: Click the extension icon in your browser toolbar
+2. **Import Data**: Use the "Import CSV" button to load your contact data
+3. **Fill Forms**: Navigate to any website with forms and click "Fill Form" next to a contact
+4. **Manage Contacts**: Add, edit, or delete contacts using the sidebar interface
 
-## 📁 File Structure
+## CSV Format
 
-```
-lsfr-helper-extension/
-├── manifest.json          # Extension configuration
-├── background.js          # Service worker
-├── sidebar.html           # Sidebar UI
-├── sidebar.css            # Sidebar styling
-├── sidebar.js             # Sidebar functionality
-├── sidebar-content.js     # Content script
-├── test-page.html         # Test page
-├── icon16.png            # Extension icon (16x16)
-├── icon48.png            # Extension icon (48x48)
-├── icon128.png           # Extension icon (128x128)
-└── README.md             # This file
+The extension supports CSV files with the following headers:
+
+```csv
+email,individual-type,title,family-name,first-name,domicile,postal-code,tax-income,usage-name,birth-date,tax-shares,vehicle-type,national-type,vehicle-category,make,model,energy-type,acquisition-type,acquisition-cost,order-number,order-date,battery-value,invoice-date,order-document
 ```
 
-## 🧪 Testing
+## Development
 
-Test the extension with the included test page:
-- Test page: `test-page.html` (open in browser)
+### Project Structure
 
-## 📝 CSV Data Format
+```
+src/
+├── background/     # Service worker logic
+├── content/        # Content script injection
+└── sidebar/        # Sidebar panel UI
 
-The extension expects CSV files with specific structure for data samples. Refer to the sidebar interface for the exact format requirements.
+assets/
+└── icons/          # Extension icons
 
-## 🐛 Troubleshooting
+tests/
+├── unit/           # Unit tests
+├── integration/    # Integration tests
+└── e2e/            # End-to-end tests
+```
 
-- **Sidebar not opening?** Check if the extension is properly loaded
-- **CSV not loading?** Verify the CSV format matches the expected structure
-- **Data not applying?** Ensure the target form has compatible field names
+### Available Scripts
 
-## 🔗 Integration
+- `npm run dev` - Start development mode with file watching
+- `npm run build` - Build for production
+- `npm run test` - Run tests
+- `npm run lint` - Run ESLint
+- `npm run package` - Create distribution ZIP
 
-This extension works alongside the Copy & Paste Helper extension for comprehensive form data management.
+### Testing
+
+```bash
+# Run all tests
+npm test
+
+# Run tests in watch mode
+npm run test -- --watch
+
+# Run tests with coverage
+npm run test -- --coverage
+```
+
+## Permissions
+
+This extension requires the following permissions:
+
+- **activeTab**: Access the current tab to fill forms
+- **storage**: Store user data locally
+- **sidePanel**: Display the sidebar interface
+- **contextMenus**: Add right-click context menu options
+- **commands**: Support keyboard shortcuts
+- **host_permissions**: Access all websites to fill forms
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature-name`
+3. Make your changes and add tests
+4. Run the test suite: `npm test`
+5. Commit your changes: `git commit -am 'Add feature'`
+6. Push to the branch: `git push origin feature-name`
+7. Submit a pull request
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Support
+
+If you encounter any issues or have questions:
+
+1. Check the [Issues page](https://github.com/yourusername/lsfr-helper-extension/issues)
+2. Create a new issue with detailed information
+3. Include browser version, extension version, and steps to reproduce
+
+## Changelog
+
+### Version 1.0.0
+- Initial release
+- Basic form filling functionality
+- CSV import/export
+- Sidebar interface
+- Notification system
