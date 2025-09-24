@@ -247,34 +247,21 @@ class FormDataSidebar {
                         continue;
                     }
 
-                    newEmails.push({
+                    // Create dynamic contact object with all CSV data
+                    const contact = {
                         id: Date.now() + Math.random(),
+                        // Store all CSV data dynamically
+                        data: emailData,
+                        // Keep essential fields for display and compatibility
                         address: emailData.email,
-                        individualType: emailData['individual-type'] || '',
-                        title: emailData.title || '',
                         familyName: emailData['family-name'],
                         firstName: emailData['first-name'],
-                        domicile: emailData.domicile || '',
-                        postalCode: emailData['postal-code'] || '',
-                        taxIncome: emailData['tax-income'] || '',
-                        usageName: emailData['usage-name'] || '',
-                        birthDate: emailData['birth-date'] || '',
-                        taxShares: emailData['tax-shares'] || '',
-                        vehicleType: emailData['vehicle-type'] || '',
-                        nationalType: emailData['national-type'] || '',
-                        vehicleCategory: emailData['vehicle-category'] || '',
-                        make: emailData.make || '',
-                        model: emailData.model || '',
-                        energyType: emailData['energy-type'] || '',
-                        acquisitionType: emailData['acquisition-type'] || '',
-                        acquisitionCost: emailData['acquisition-cost'] || '',
-                        orderNumber: emailData['order-number'] || '',
-                        orderDate: emailData['order-date'] || '',
-                        batteryValue: emailData['battery-value'] || '',
-                        invoiceDate: emailData['invoice-date'] || '',
-                        orderDocument: emailData['order-document'] || '',
-                        category: 'personal' // Default category for this data
-                    });
+                        category: 'personal', // Default category
+                        // Store CSV headers for dynamic form filling
+                        csvHeaders: headers
+                    };
+                    
+                    newEmails.push(contact);
                 } catch (error) {
                     errors.push(`Row ${i + 1}: ${error.message}`);
                 }
@@ -310,41 +297,27 @@ class FormDataSidebar {
             return;
         }
 
-        const headers = [
-            'email', 'individual-type', 'title', 'family-name', 'first-name', 'domicile', 
-            'postal-code', 'tax-income', 'usage-name', 'birth-date', 'tax-shares', 
-            'vehicle-type', 'national-type', 'vehicle-category', 'make', 'model', 
-            'energy-type', 'acquisition-type', 'acquisition-cost', 'order-number', 
-            'order-date', 'battery-value', 'invoice-date', 'order-document'
-        ];
+        // Use dynamic headers from the first contact, or fallback to default
+        const firstContact = this.contacts[0];
+        const headers = firstContact && firstContact.csvHeaders ? 
+            firstContact.csvHeaders : 
+            ['email', 'family-name', 'first-name'];
+            
         const csvContent = [
             headers.join(','),
-            ...this.contacts.map(contact => [
-                contact.address,
-                contact.individualType || '',
-                contact.title || '',
-                contact.familyName,
-                contact.firstName,
-                contact.domicile || '',
-                contact.postalCode || '',
-                contact.taxIncome || '',
-                contact.usageName || '',
-                contact.birthDate || '',
-                contact.taxShares || '',
-                contact.vehicleType || '',
-                contact.nationalType || '',
-                contact.vehicleCategory || '',
-                contact.make || '',
-                contact.model || '',
-                contact.energyType || '',
-                contact.acquisitionType || '',
-                contact.acquisitionCost || '',
-                contact.orderNumber || '',
-                contact.orderDate || '',
-                contact.batteryValue || '',
-                contact.invoiceDate || '',
-                contact.orderDocument || ''
-            ].join(','))
+            ...this.contacts.map(contact => {
+                if (contact.data && contact.csvHeaders) {
+                    // Use dynamic data structure
+                    return headers.map(header => contact.data[header] || '').join(',');
+                } else {
+                    // Fallback for old format contacts
+                    return [
+                        contact.address || '',
+                        contact.familyName || '',
+                        contact.firstName || ''
+                    ].join(',');
+                }
+            })
         ].join('\n');
 
         const blob = new Blob([csvContent], { type: 'text/csv' });

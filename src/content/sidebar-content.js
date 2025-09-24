@@ -1,5 +1,244 @@
 // Content script for LS FR Helper Extension
 
+// Generate dynamic field mappings from CSV data
+function generateDynamicFieldMappings(formData) {
+    const fieldMappings = {};
+    
+    // If we have dynamic CSV data structure
+    if (formData.data && formData.csvHeaders) {
+        formData.csvHeaders.forEach(header => {
+            const value = formData.data[header];
+            if (value && value.trim() !== '') {
+                fieldMappings[header] = generateFieldIdentifiers(header, value);
+            }
+        });
+    } else {
+        // Fallback to static mappings for backward compatibility
+        const staticMappings = {
+            'address': [formData.address, 'email', 'address'],
+            'individual-type': [formData.individualType, 'individual-type', 'individual_type', 'type', 'type_personne', 'person_type'],
+            'title': [formData.title, 'title', 'civility', 'civilite', 'civilité', 'mr_mme'],
+            'family-name': [formData.familyName, 'family-name', 'family_name', 'lastname', 'last_name', 'nom'],
+            'first-name': [formData.firstName, 'first-name', 'first_name', 'firstname', 'prenom', 'prénom'],
+            'domicile': [formData.domicile, 'domicile', 'residence', 'résidence'],
+            'postal-code': [formData.postalCode, 'postal-code', 'postal_code', 'zipcode', 'zip_code', 'code_postal'],
+            'tax-income': [formData.taxIncome, 'tax-income', 'tax_income', 'income', 'revenu', 'revenus'],
+            'usage-name': [formData.usageName, 'usage-name', 'usage_name', 'nickname', 'pseudo'],
+            'birth-date': [formData.birthDate, 'birth-date', 'birth_date', 'date_naissance', 'dob', 'date_naiss'],
+            'tax-shares': [formData.taxShares, 'tax-shares', 'tax_shares', 'shares', 'parts', 'parts_fiscales'],
+            'vehicle-type': [formData.vehicleType, 'vehicle-type', 'vehicle_type', 'type_vehicule', 'type_véhicule'],
+            'national-type': [formData.nationalType, 'national-type', 'national_type', 'type_national'],
+            'vehicle-category': [formData.vehicleCategory, 'vehicle-category', 'vehicle_category', 'categorie_vehicule', 'catégorie_véhicule'],
+            'make': [formData.make, 'make', 'marque', 'brand'],
+            'model': [formData.model, 'model', 'modele', 'modèle'],
+            'energy-type': [formData.energyType, 'energy-type', 'energy_type', 'type_energie', 'type_énergie'],
+            'acquisition-type': [formData.acquisitionType, 'acquisition-type', 'acquisition_type', 'type_acquisition'],
+            'acquisition-cost': [formData.acquisitionCost, 'acquisition-cost', 'acquisition_cost', 'prix_acquisition'],
+            'order-number': [formData.orderNumber, 'order-number', 'order_number', 'numero_commande', 'numéro_commande'],
+            'order-date': [formData.orderDate, 'order-date', 'order_date', 'date_commande'],
+            'battery-value': [formData.batteryValue, 'battery-value', 'battery_value', 'valeur_batterie'],
+            'invoice-date': [formData.invoiceDate, 'invoice-date', 'invoice_date', 'date_facture'],
+            'order-document': [formData.orderDocument, 'order-document', 'order_document', 'document_commande']
+        };
+        
+        Object.entries(staticMappings).forEach(([key, [value, ...identifiers]]) => {
+            if (value) {
+                fieldMappings[key] = [value, ...identifiers];
+            }
+        });
+    }
+    
+    return fieldMappings;
+}
+
+// Generate multiple possible field identifiers for a given header
+function generateFieldIdentifiers(header, value) {
+    const identifiers = [value]; // Start with the actual value
+    
+    // Add the header as-is
+    identifiers.push(header);
+    
+    // Add variations of the header
+    const variations = [
+        header.replace(/-/g, '_'),           // kebab-case to snake_case
+        header.replace(/_/g, '-'),           // snake_case to kebab-case
+        header.replace(/[-_]/g, ''),         // remove separators
+        header.replace(/[-_]/g, ' '),        // replace with spaces
+        header.toLowerCase(),
+        header.toUpperCase(),
+        header.charAt(0).toUpperCase() + header.slice(1).toLowerCase(), // Title case
+    ];
+    
+    identifiers.push(...variations);
+    
+    // Add common field name patterns
+    const commonPatterns = [
+        header + '_field',
+        header + '-field',
+        'input_' + header,
+        'input-' + header,
+        'form_' + header,
+        'form-' + header,
+    ];
+    
+    identifiers.push(...commonPatterns);
+    
+    // Add semantic variations based on common field types
+    const semanticMappings = {
+        'email': ['email', 'e-mail', 'mail', 'email_address', 'email-address'],
+        'phone': ['phone', 'telephone', 'mobile', 'tel', 'contact_number', 'contact-number'],
+        'name': ['name', 'full_name', 'full-name', 'customer_name', 'customer-name'],
+        'first_name': ['first_name', 'first-name', 'firstname', 'fname', 'given_name', 'given-name'],
+        'last_name': ['last_name', 'last-name', 'lastname', 'lname', 'surname', 'family_name', 'family-name'],
+        'address': ['address', 'street_address', 'street-address', 'street', 'location'],
+        'city': ['city', 'town', 'municipality'],
+        'country': ['country', 'nation', 'state'],
+        'postal_code': ['postal_code', 'postal-code', 'zipcode', 'zip_code', 'zip-code', 'postcode'],
+        'birth_date': ['birth_date', 'birth-date', 'date_of_birth', 'date-of-birth', 'dob', 'birthday'],
+        'company': ['company', 'organization', 'org', 'employer', 'business'],
+        'title': ['title', 'job_title', 'job-title', 'position', 'role'],
+    };
+    
+    // Add semantic variations if header matches a known pattern
+    Object.entries(semanticMappings).forEach(([pattern, variations]) => {
+        if (header.includes(pattern) || pattern.includes(header)) {
+            identifiers.push(...variations);
+        }
+    });
+    
+    // Remove duplicates and return
+    return [...new Set(identifiers)];
+}
+
+// Enhanced field detection with multiple strategies
+function findFormField(possibleIdentifiers) {
+    let field = null;
+    let isRadioGroup = false;
+    
+    for (const identifier of possibleIdentifiers) {
+        // Strategy 1: Exact ID match
+        field = document.getElementById(identifier);
+        if (field) break;
+        
+        // Strategy 2: Partial ID match (contains)
+        const idElements = document.querySelectorAll(`[id*="${identifier}"]`);
+        if (idElements.length > 0) {
+            field = idElements[0];
+            break;
+        }
+        
+        // Strategy 3: Name attribute match
+        field = document.querySelector(`input[name="${identifier}"], select[name="${identifier}"], textarea[name="${identifier}"]`);
+        if (field) break;
+        
+        // Strategy 4: Partial name match
+        const nameElements = document.querySelectorAll(`input[name*="${identifier}"], select[name*="${identifier}"], textarea[name*="${identifier}"]`);
+        if (nameElements.length > 0) {
+            field = nameElements[0];
+            break;
+        }
+        
+        // Strategy 5: Placeholder match
+        field = document.querySelector(`input[placeholder*="${identifier}"], input[placeholder*="${identifier.toLowerCase()}"], input[placeholder*="${identifier.toUpperCase()}"]`);
+        if (field) break;
+        
+        // Strategy 6: Label text match
+        const labels = document.querySelectorAll('label');
+        for (const label of labels) {
+            if (label.textContent.toLowerCase().includes(identifier.toLowerCase())) {
+                const labelFor = label.getAttribute('for');
+                if (labelFor) {
+                    field = document.getElementById(labelFor);
+                    if (field) break;
+                }
+            }
+        }
+        if (field) break;
+        
+        // Strategy 7: Data attribute match
+        field = document.querySelector(`[data-field="${identifier}"], [data-name="${identifier}"], [data-label="${identifier}"]`);
+        if (field) break;
+        
+        // Strategy 8: Class name match
+        field = document.querySelector(`.${identifier}, [class*="${identifier}"]`);
+        if (field) break;
+        
+        // Strategy 9: Check for radio button groups
+        const radioGroup = document.querySelectorAll(`input[type="radio"][name="${identifier}"]`);
+        if (radioGroup.length > 0) {
+            field = radioGroup[0];
+            isRadioGroup = true;
+            break;
+        }
+        
+        // Strategy 10: Check for checkbox groups
+        const checkboxGroup = document.querySelectorAll(`input[type="checkbox"][name="${identifier}"]`);
+        if (checkboxGroup.length > 0) {
+            field = checkboxGroup[0];
+            isRadioGroup = true; // Treat checkboxes similar to radio buttons
+            break;
+        }
+    }
+    
+    return { field, isRadioGroup };
+}
+
+// Intelligent value matching for radio buttons and checkboxes
+function matchFormValue(field, value, isRadioGroup) {
+    if (!isRadioGroup) {
+        return { success: true, matchedValue: value };
+    }
+    
+    const groupName = field.name;
+    const options = document.querySelectorAll(`input[type="radio"][name="${groupName}"], input[type="checkbox"][name="${groupName}"]`);
+    
+    // Try exact match first
+    for (const option of options) {
+        if (option.value === value) {
+            return { success: true, matchedValue: value, matchedOption: option };
+        }
+    }
+    
+    // Try case-insensitive match
+    for (const option of options) {
+        if (option.value.toLowerCase() === value.toLowerCase()) {
+            return { success: true, matchedValue: option.value, matchedOption: option };
+        }
+    }
+    
+    // Try partial match
+    for (const option of options) {
+        if (option.value.toLowerCase().includes(value.toLowerCase()) || 
+            value.toLowerCase().includes(option.value.toLowerCase())) {
+            return { success: true, matchedValue: option.value, matchedOption: option };
+        }
+    }
+    
+    // Try semantic matching
+    const semanticMatches = {
+        'male': ['m', 'mr', 'masculine', 'man'],
+        'female': ['f', 'mrs', 'ms', 'miss', 'feminine', 'woman'],
+        'yes': ['y', 'true', '1', 'on', 'checked'],
+        'no': ['n', 'false', '0', 'off', 'unchecked'],
+        'individual': ['person', 'physical', 'natural'],
+        'company': ['business', 'corporate', 'legal', 'entity'],
+        'new': ['neuf', 'nouveau', 'recent'],
+        'used': ['occasion', 'second-hand', 'pre-owned'],
+    };
+    
+    for (const [semantic, variations] of Object.entries(semanticMatches)) {
+        if (variations.includes(value.toLowerCase())) {
+            for (const option of options) {
+                if (option.value.toLowerCase() === semantic) {
+                    return { success: true, matchedValue: option.value, matchedOption: option };
+                }
+            }
+        }
+    }
+    
+    return { success: false, matchedValue: null };
+}
+
 // Listen for messages from the sidebar
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     switch (request.action) {
@@ -15,105 +254,46 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 function fillFormWithData(formData) {
     console.log('📝 Filling form with data:', formData.address);
     
-    // Map form data to form fields with multiple possible field names
-    const fieldMappings = {
-        'address': [formData.address, 'email', 'address'],
-        'individual-type': [formData.individualType, 'individual-type', 'individual_type', 'type', 'type_personne', 'person_type'],
-        'title': [formData.title, 'title', 'civility', 'civilite', 'civilité', 'mr_mme'],
-        'family-name': [formData.familyName, 'family-name', 'family_name', 'lastname', 'last_name', 'nom'],
-        'first-name': [formData.firstName, 'first-name', 'first_name', 'firstname', 'prenom', 'prénom'],
-        'domicile': [formData.domicile, 'domicile', 'residence', 'résidence'],
-        'postal-code': [formData.postalCode, 'postal-code', 'postal_code', 'zipcode', 'zip_code', 'code_postal'],
-        'tax-income': [formData.taxIncome, 'tax-income', 'tax_income', 'income', 'revenu', 'revenus'],
-        'usage-name': [formData.usageName, 'usage-name', 'usage_name', 'nickname', 'pseudo'],
-        'birth-date': [formData.birthDate, 'birth-date', 'birth_date', 'date_naissance', 'dob', 'date_naiss'],
-        'tax-shares': [formData.taxShares, 'tax-shares', 'tax_shares', 'shares', 'parts', 'parts_fiscales'],
-        'vehicle-type': [formData.vehicleType, 'vehicle-type', 'vehicle_type', 'type_vehicule', 'type_véhicule'],
-        'national-type': [formData.nationalType, 'national-type', 'national_type', 'type_national'],
-        'vehicle-category': [formData.vehicleCategory, 'vehicle-category', 'vehicle_category', 'categorie_vehicule', 'catégorie_véhicule'],
-        'make': [formData.make, 'make', 'marque', 'brand'],
-        'model': [formData.model, 'model', 'modele', 'modèle'],
-        'energy-type': [formData.energyType, 'energy-type', 'energy_type', 'type_energie', 'type_énergie'],
-        'acquisition-type': [formData.acquisitionType, 'acquisition-type', 'acquisition_type', 'type_acquisition'],
-        'acquisition-cost': [formData.acquisitionCost, 'acquisition-cost', 'acquisition_cost', 'prix_acquisition'],
-        'order-number': [formData.orderNumber, 'order-number', 'order_number', 'numero_commande', 'numéro_commande'],
-        'order-date': [formData.orderDate, 'order-date', 'order_date', 'date_commande'],
-        'battery-value': [formData.batteryValue, 'battery-value', 'battery_value', 'valeur_batterie'],
-        'invoice-date': [formData.invoiceDate, 'invoice-date', 'invoice_date', 'date_facture'],
-        'order-document': [formData.orderDocument, 'order-document', 'order_document', 'document_commande']
-    };
+    // Generate dynamic field mappings from CSV data
+    const fieldMappings = generateDynamicFieldMappings(formData);
 
     let fieldsFound = 0;
     let fieldsFilled = 0;
 
-    // Fill form fields with multiple search strategies
-    Object.entries(fieldMappings).forEach(([fieldType, [value, ...possibleIds]]) => {
-        if (value) {
-            let field = null;
-            let isRadioGroup = false;
-            
-            // Try to find field by ID first
-            for (const id of possibleIds) {
-                field = document.getElementById(id);
-                if (field) break;
-            }
-            
-            // If not found by ID, check for radio button groups first
-            if (!field) {
-                for (const name of possibleIds) {
-                    const radioGroup = document.querySelectorAll(`input[type="radio"][name="${name}"]`);
-                    if (radioGroup.length > 0) {
-                        field = radioGroup[0]; // Use first radio as representative
-                        isRadioGroup = true;
-                        break;
-                    }
-                }
-            }
-            
-            // If still not found, try by name attribute for non-radio fields
-            if (!field) {
-                for (const name of possibleIds) {
-                    field = document.querySelector(`input[name="${name}"], select[name="${name}"], textarea[name="${name}"]`);
-                    if (field) break;
-                }
-            }
-            
-            // If still not found, try by placeholder or label
-            if (!field) {
-                for (const searchTerm of possibleIds) {
-                    field = document.querySelector(`input[placeholder*="${searchTerm}"], input[placeholder*="${searchTerm.toLowerCase()}"], input[placeholder*="${searchTerm.toUpperCase()}"]`);
-                    if (field) break;
-                }
-            }
-            
+    // Fill form fields using dynamic field detection
+    Object.entries(fieldMappings).forEach(([fieldType, possibleIdentifiers]) => {
+        const value = possibleIdentifiers[0]; // First element is always the value
+        const identifiers = possibleIdentifiers.slice(1); // Rest are field identifiers
+        
+        if (value && value.trim() !== '') {
+            // Use enhanced field detection
+            const { field, isRadioGroup } = findFormField(identifiers);
             
             if (field) {
                 fieldsFound++;
                 
                 if (isRadioGroup) {
-                    // Handle radio button group - set checked property based on value
-                    const radioGroup = document.querySelectorAll(`input[type="radio"][name="${field.name}"]`);
+                    // Handle radio button/checkbox groups with intelligent matching
+                    const matchResult = matchFormValue(field, value, isRadioGroup);
                     
-                    // First uncheck all radio buttons in the group
-                    radioGroup.forEach(radio => {
-                        radio.checked = false;
-                    });
-                    
-                    // Then check the one with matching value
-                    let radioChecked = false;
-                    for (const radio of radioGroup) {
-                        if (radio.value === value) {
-                            radio.checked = true;
-                            radio.dispatchEvent(new Event('change', { bubbles: true }));
-                            highlightField(radio);
-                            radioChecked = true;
-                            console.log(`✅ Radio: ${field.name} = ${value}`);
-                            break;
+                    if (matchResult.success) {
+                        const radioGroup = document.querySelectorAll(`input[type="radio"][name="${field.name}"], input[type="checkbox"][name="${field.name}"]`);
+                        
+                        // First uncheck all options in the group
+                        radioGroup.forEach(option => {
+                            option.checked = false;
+                        });
+                        
+                        // Check the matched option
+                        if (matchResult.matchedOption) {
+                            matchResult.matchedOption.checked = true;
+                            matchResult.matchedOption.dispatchEvent(new Event('change', { bubbles: true }));
+                            highlightField(matchResult.matchedOption);
+                            fieldsFilled++;
+                            console.log(`✅ Radio/Checkbox: ${field.name} = ${matchResult.matchedValue} (matched from ${value})`);
                         }
-                    }
-                    
-                    if (radioChecked) {
-                        fieldsFilled++;
+                    } else {
+                        console.log(`⚠️ No matching option found for ${field.name} with value: ${value}`);
                     }
                 } else if (field.value !== undefined) {
                     // Handle regular input fields
@@ -124,6 +304,8 @@ function fillFormWithData(formData) {
                     fieldsFilled++;
                     console.log(`✅ Field: ${fieldType} = ${value}`);
                 }
+            } else {
+                console.log(`⚠️ No form field found for ${fieldType} with identifiers:`, identifiers);
             }
         }
     });
@@ -131,12 +313,16 @@ function fillFormWithData(formData) {
     console.log(`📊 Summary: ${fieldsFilled}/${fieldsFound} fields filled`);
     
     // Handle special cases for name fields
-    if (formData.familyName && !formData.firstName) {
+    const familyName = formData.data ? formData.data['family-name'] || formData.data['family_name'] || formData.data['last_name'] : formData.familyName;
+    const firstName = formData.data ? formData.data['first-name'] || formData.data['first_name'] : formData.firstName;
+    
+    if (familyName && !firstName) {
         // Try to extract first name from family name if it contains both
-        const nameParts = formData.familyName.split(' ');
+        const nameParts = familyName.split(' ');
         if (nameParts.length >= 2) {
-            const firstNameField = document.getElementById('first-name');
-            const familyNameField = document.getElementById('family-name');
+            // Try to find first name and family name fields dynamically
+            const firstNameField = findFormField(['first-name', 'first_name', 'firstname', 'fname', 'given_name', 'given-name']).field;
+            const familyNameField = findFormField(['family-name', 'family_name', 'last_name', 'lastname', 'lname', 'surname']).field;
             
             if (firstNameField && familyNameField && 
                 firstNameField.value !== undefined && familyNameField.value !== undefined) {
@@ -144,6 +330,7 @@ function fillFormWithData(formData) {
                 familyNameField.value = nameParts.slice(1).join(' ');
                 highlightField(firstNameField);
                 highlightField(familyNameField);
+                console.log(`✅ Special case: Split name "${familyName}" into first="${nameParts[0]}" and last="${nameParts.slice(1).join(' ')}"`);
             }
         }
     }
