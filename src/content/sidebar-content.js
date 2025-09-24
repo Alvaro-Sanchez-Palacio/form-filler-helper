@@ -182,33 +182,33 @@ function getRandomValue(fieldType, fieldName, rowIndex) {
     
     // Field type based generation
     switch (fieldType) {
-        case 'text':
-        case 'search':
-            return getRandomText(rowIndex);
-        case 'email':
-            return getRandomEmail(rowIndex);
-        case 'password':
-            return getRandomPassword(rowIndex);
-        case 'tel':
-            return getRandomPhone(rowIndex);
-        case 'url':
-            return getRandomUrl(rowIndex);
-        case 'number':
-            return getRandomNumber(rowIndex);
-        case 'date':
-            return getRandomDate(rowIndex);
-        case 'time':
-            return getRandomTime(rowIndex);
-        case 'datetime-local':
-            return getRandomDateTime(rowIndex);
-        case 'color':
-            return getRandomColor(rowIndex);
-        case 'range':
-            return getRandomRange(rowIndex);
-        case 'textarea':
-            return getRandomTextArea(rowIndex);
-        default:
-            return getRandomText(rowIndex);
+    case 'text':
+    case 'search':
+        return getRandomText(rowIndex);
+    case 'email':
+        return getRandomEmail(rowIndex);
+    case 'password':
+        return getRandomPassword(rowIndex);
+    case 'tel':
+        return getRandomPhone(rowIndex);
+    case 'url':
+        return getRandomUrl(rowIndex);
+    case 'number':
+        return getRandomNumber(rowIndex);
+    case 'date':
+        return getRandomDate(rowIndex);
+    case 'time':
+        return getRandomTime(rowIndex);
+    case 'datetime-local':
+        return getRandomDateTime(rowIndex);
+    case 'color':
+        return getRandomColor(rowIndex);
+    case 'range':
+        return getRandomRange(rowIndex);
+    case 'textarea':
+        return getRandomTextArea(rowIndex);
+    default:
+        return getRandomText(rowIndex);
     }
 }
 
@@ -657,10 +657,11 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         // Respond to ping to confirm content script is loaded
         sendResponse({ success: true, message: 'Content script ready' });
         break;
-    case 'fillForm':
+    case 'fillForm': {
         const result = fillFormWithData(request.data);
         sendResponse(result);
         break;
+    }
     case 'generateCSV':
         try {
             const formFields = analyzeFormFields();
@@ -715,7 +716,7 @@ function fillFormWithData(formData) {
                     // Handle radio button/checkbox groups with intelligent matching
                     console.log(`🔍 Processing ${field.type} group: ${field.name}, value: ${value}`);
                     const matchResult = matchFormValue(field, value, isRadioGroup);
-                    console.log(`🔍 Match result:`, matchResult);
+                    console.log('🔍 Match result:', matchResult);
                     
                     if (matchResult.success) {
                         const groupSelector = `input[type="radio"][name="${field.name}"], input[type="checkbox"][name="${field.name}"]`;

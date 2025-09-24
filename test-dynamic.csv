@@ -1,4 +1,0 @@
-name,email,phone,address,city,country,company,position,gender,newsletter
-John Smith,john.smith@example.com,+1234567890,123 Main Street,New York,USA,Acme Corp,Manager,Male,Yes
-Jane Doe,jane.doe@example.com,+1987654321,456 Oak Avenue,Los Angeles,USA,Tech Solutions,Developer,Female,No
-Bob Johnson,bob.johnson@example.com,+1555123456,789 Pine Road,Chicago,USA,Global Inc,Analyst,Male,Yes

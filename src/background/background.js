@@ -208,7 +208,7 @@ if (typeof chrome.runtime !== 'undefined' && chrome.runtime.onMessage) {
 if (typeof chrome.contextMenus !== 'undefined' && chrome.contextMenus.onClicked) {
     chrome.contextMenus.onClicked.addListener((info, tab) => {
         switch (info.menuItemId) {
-        case 'addEmailToSidebar':
+        case 'addEmailToSidebar': {
             // Check if selection looks like an email
             const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/;
             if (emailRegex.test(info.selectionText)) {
@@ -225,8 +225,9 @@ if (typeof chrome.contextMenus !== 'undefined' && chrome.contextMenus.onClicked)
                 }
             }
             break;
+        }
 
-        case 'openEmailSidebar':
+        case 'openEmailSidebar': {
             // Open sidebar for context menu
             const tabId = tab.id;
             console.log('Opening sidebar from context menu for tab:', tabId);
@@ -250,6 +251,7 @@ if (typeof chrome.contextMenus !== 'undefined' && chrome.contextMenus.onClicked)
                 console.error('chrome.sidePanel.open not available');
             }
             break;
+        }
         }
     });
 } else {

@@ -579,33 +579,33 @@ class FormDataSidebar {
         
         // Field type based generation
         switch (fieldType) {
-            case 'text':
-            case 'search':
-                return this.getRandomText(index);
-            case 'email':
-                return this.getRandomEmail(index);
-            case 'password':
-                return this.getRandomPassword(index);
-            case 'tel':
-                return this.getRandomPhone(index);
-            case 'url':
-                return this.getRandomUrl(index);
-            case 'number':
-                return this.getRandomNumber(index);
-            case 'date':
-                return this.getRandomDate(index);
-            case 'time':
-                return this.getRandomTime(index);
-            case 'datetime-local':
-                return this.getRandomDateTime(index);
-            case 'color':
-                return this.getRandomColor(index);
-            case 'range':
-                return this.getRandomRange(index);
-            case 'textarea':
-                return this.getRandomTextArea(index);
-            default:
-                return this.getRandomText(index);
+        case 'text':
+        case 'search':
+            return this.getRandomText(index);
+        case 'email':
+            return this.getRandomEmail(index);
+        case 'password':
+            return this.getRandomPassword(index);
+        case 'tel':
+            return this.getRandomPhone(index);
+        case 'url':
+            return this.getRandomUrl(index);
+        case 'number':
+            return this.getRandomNumber(index);
+        case 'date':
+            return this.getRandomDate(index);
+        case 'time':
+            return this.getRandomTime(index);
+        case 'datetime-local':
+            return this.getRandomDateTime(index);
+        case 'color':
+            return this.getRandomColor(index);
+        case 'range':
+            return this.getRandomRange(index);
+        case 'textarea':
+            return this.getRandomTextArea(index);
+        default:
+            return this.getRandomText(index);
         }
     }
 
