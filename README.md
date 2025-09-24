@@ -1,4 +1,4 @@
-# LS FR Helper Extension
+# Form Filler Helper
 
 A Chrome extension that provides automated form filling functionality to help users quickly populate web forms with their stored personal and contact information.
 
@@ -17,8 +17,8 @@ A Chrome extension that provides automated form filling functionality to help us
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/yourusername/lsfr-helper-extension.git
-   cd lsfr-helper-extension
+   git clone https://github.com/yourusername/form-filler-helper.git
+   cd form-filler-helper
    ```
 
 2. Install dependencies:
@@ -38,7 +38,7 @@ A Chrome extension that provides automated form filling functionality to help us
 
 ### Production Installation
 
-1. Download the latest release from the [Releases page](https://github.com/yourusername/lsfr-helper-extension/releases)
+1. Download the latest release from the [Releases page](https://github.com/yourusername/form-filler-helper/releases)
 2. Extract the ZIP file
 3. Follow the same loading steps as development setup
 
@@ -126,7 +126,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 If you encounter any issues or have questions:
 
-1. Check the [Issues page](https://github.com/yourusername/lsfr-helper-extension/issues)
+1. Check the [Issues page](https://github.com/yourusername/form-filler-helper/issues)
 2. Create a new issue with detailed information
 3. Include browser version, extension version, and steps to reproduce
 

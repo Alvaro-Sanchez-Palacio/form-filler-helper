@@ -1,5 +1,5 @@
-// Background script for LS FR Helper Extension
-console.log('LS FR Helper background script starting...');
+// Background script for Form Filler Helper Extension
+console.log('Form Filler Helper background script starting...');
 
 // Ensure Chrome APIs are available
 if (typeof chrome === 'undefined') {
@@ -22,7 +22,7 @@ console.log('- chrome.tabs:', !!chrome.tabs);
 // Extension installation handler
 if (typeof chrome.runtime !== 'undefined' && chrome.runtime.onInstalled) {
     chrome.runtime.onInstalled.addListener(() => {
-        console.log('LS FR Helper Extension installed');
+        console.log('Form Filler Helper Extension installed');
 
         // Create context menu items
         if (chrome.contextMenus) {
@@ -34,7 +34,7 @@ if (typeof chrome.runtime !== 'undefined' && chrome.runtime.onInstalled) {
 
             chrome.contextMenus.create({
                 id: 'openEmailSidebar',
-                title: 'Toggle LS FR Helper',
+                title: 'Toggle Form Filler Helper',
                 contexts: ['page']
             });
         } else {
@@ -228,5 +228,5 @@ if (typeof chrome !== 'undefined' && chrome.runtime) {
     });
 }
 
-console.log('LS FR Helper background script loaded successfully');
+console.log('Form Filler Helper background script loaded successfully');
 console.log('Debug function available - call debugExtension() in console or send message {action: "debug"}');

@@ -1,7 +1,7 @@
 {
-  "name": "lsfr-helper-extension",
+  "name": "form-filler-helper",
   "version": "1.0.0",
-  "description": "Automated form filling Chrome extension for LS FR Helper",
+  "description": "Automated form filling Chrome extension for Form Filler Helper",
   "main": "src/background/background.js",
   "scripts": {
     "build": "webpack --mode=production",
@@ -37,10 +37,10 @@
   "dependencies": {},
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/lsfr-helper-extension.git"
+    "url": "https://github.com/yourusername/form-filler-helper.git"
   },
   "bugs": {
-    "url": "https://github.com/yourusername/lsfr-helper-extension/issues"
+    "url": "https://github.com/yourusername/form-filler-helper/issues"
   },
-  "homepage": "https://github.com/yourusername/lsfr-helper-extension#readme"
+  "homepage": "https://github.com/yourusername/form-filler-helper#readme"
 }

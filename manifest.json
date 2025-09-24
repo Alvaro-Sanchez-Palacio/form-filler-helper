@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "LS FR Helper",
+  "name": "Form Filler Helper",
   "version": "1.0",
   "description": "A sidebar extension that manages contact data for automated form filling across websites",
   "permissions": [
@@ -22,7 +22,7 @@
     }
   ],
   "action": {
-    "default_title": "Toggle LS FR Helper",
+    "default_title": "Toggle Form Filler Helper",
     "default_icon": {
       "16": "assets/icons/icon16.png",
       "48": "assets/icons/icon48.png",
