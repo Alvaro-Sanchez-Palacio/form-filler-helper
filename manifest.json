@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Form Filler Helper",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "A sidebar extension that manages contact data for automated form filling across websites",
   "permissions": [
     "activeTab",

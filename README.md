@@ -2,7 +2,7 @@
 
 A Chrome extension that provides automated form filling functionality to help users quickly populate web forms with their stored personal and contact information.
 
-**Version 0.0.3** - Smart CSV Generation & Random Testing
+**Version 0.0.4** - Clean Codebase & Modern Development Stack
 
 ## Features
 
@@ -158,6 +158,15 @@ If you encounter any issues or have questions:
 3. Include browser version, extension version, and steps to reproduce
 
 ## Changelog
+
+### Version 0.0.4 (Clean Codebase & Modern Development Stack)
+- **Modern Development Stack**: Updated all dependencies to latest versions
+- **ESLint v9 Support**: Migrated to new ESLint configuration format
+- **Enhanced Code Quality**: Improved linting rules and error handling
+- **Better File Organization**: Moved test files to proper directories
+- **Dependency Security**: All packages updated to latest secure versions
+- **Build Process**: Verified compatibility with updated webpack and babel versions
+- **Code Standards**: Resolved all linting errors and warnings
 
 ### Version 0.0.3 (Smart CSV Generation & Random Testing)
 - **Smart CSV Generation**: New + button generates CSV templates from any webpage form

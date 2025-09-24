@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.4] - 2024-12-25
+
+### Added
+- **Modern Development Stack**: Updated all dependencies to latest versions
+- **ESLint v9 Support**: Migrated to new ESLint configuration format
+- **Enhanced Code Quality**: Improved linting rules and error handling
+- **Better File Organization**: Moved test files to proper directories
+
+### Fixed
+- **Dependency Security**: All packages updated to latest secure versions
+- **ESLint Configuration**: Fixed case declaration errors in switch statements
+- **Build Process**: Verified compatibility with updated webpack and babel versions
+- **Code Standards**: Resolved all linting errors and warnings
+
+### Improved
+- **Development Experience**: Modern tooling with latest versions
+- **Code Maintainability**: Clean, well-organized codebase
+- **Build Performance**: Optimized webpack configuration
+- **Repository Structure**: Better file organization and cleanup
+
+### Technical Details
+- **Dependencies Updated**: babel-loader, copy-webpack-plugin, css-loader, style-loader, webpack-cli, eslint, jest
+- **ESLint Migration**: From .eslintrc.js to eslint.config.js format
+- **File Organization**: test-dynamic.csv moved to ../test-data/ folder
+- **Build Verification**: All functionality preserved with updated dependencies
+
 ## [0.0.3] - 2024-12-19
 
 ### Added
