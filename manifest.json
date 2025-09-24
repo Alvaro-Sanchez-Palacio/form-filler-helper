@@ -5,6 +5,7 @@
   "description": "A sidebar extension that manages contact data for automated form filling across websites",
   "permissions": [
     "activeTab",
+    "tabs",
     "storage",
     "sidePanel",
     "contextMenus",
