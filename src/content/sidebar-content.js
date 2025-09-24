@@ -185,13 +185,38 @@ function findFormField(possibleIdentifiers) {
 
 // Intelligent value matching for radio buttons and checkboxes
 function matchFormValue(field, value, isRadioGroup) {
+    // If this is a single checkbox (boolean), set checked state directly
+    if (field.type === 'checkbox') {
+        const groupName = field.name;
+        const groupOptions = groupName ? document.querySelectorAll(`input[type="checkbox"][name="${groupName}"]`) : [];
+        const isSingleCheckbox = !groupName || groupOptions.length <= 1;
+
+        if (isSingleCheckbox) {
+            const truthy = ['true', '1', 'yes', 'y', 'on', 'checked'];
+            const falsy = ['false', '0', 'no', 'n', 'off', 'unchecked', ''];
+            const normalized = String(value).trim().toLowerCase();
+
+            if (truthy.includes(normalized)) {
+                return { success: true, matchedValue: true, matchedOption: field, setChecked: true };
+            }
+            if (falsy.includes(normalized)) {
+                return { success: true, matchedValue: false, matchedOption: field, setChecked: false };
+            }
+            // If value equals the checkbox value, also treat as true
+            if (field.value && field.value.toLowerCase() === normalized) {
+                return { success: true, matchedValue: true, matchedOption: field, setChecked: true };
+            }
+            return { success: false, matchedValue: null };
+        }
+    }
+
     if (!isRadioGroup) {
         return { success: true, matchedValue: value };
     }
-    
+
     const groupName = field.name;
     const options = document.querySelectorAll(`input[type="radio"][name="${groupName}"], input[type="checkbox"][name="${groupName}"]`);
-    
+
     // Try exact match first
     for (const option of options) {
         if (option.value === value) {
