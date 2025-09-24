@@ -416,40 +416,93 @@ function fillFormWithData(formData) {
                         console.log(`⚠️ Could not determine checkbox state for ${field.id || field.name} with value: ${value}`);
                     }
                 } else if (field.tagName === 'SELECT') {
-                    // Handle select dropdowns
+                    // Handle select dropdowns (both single and multi-select)
                     const options = field.querySelectorAll('option');
-                    let matched = false;
+                    const isMultiSelect = field.hasAttribute('multiple');
                     
-                    // Try exact value match first
-                    for (const option of options) {
-                        if (option.value === value) {
-                            option.selected = true;
+                    // Clear all previously selected options first
+                    options.forEach(option => {
+                        option.selected = false;
+                    });
+                    
+                    if (isMultiSelect) {
+                        // Handle multi-select: value can be comma-separated
+                        const valuesToSelect = value.split(',').map(v => v.trim()).filter(v => v);
+                        let matchedCount = 0;
+                        
+                        for (const val of valuesToSelect) {
+                            let matched = false;
+                            
+                            // Try exact value match first
+                            for (const option of options) {
+                                if (option.value === val) {
+                                    option.selected = true;
+                                    matched = true;
+                                    matchedCount++;
+                                    console.log(`✅ Multi-select: ${fieldType} = ${val} (exact match)`);
+                                    break;
+                                }
+                            }
+                            
+                            // Try text content match if no exact value match
+                            if (!matched) {
+                                for (const option of options) {
+                                    if (option.textContent.trim() === val) {
+                                        option.selected = true;
+                                        matched = true;
+                                        matchedCount++;
+                                        console.log(`✅ Multi-select: ${fieldType} = ${val} (text match)`);
+                                        break;
+                                    }
+                                }
+                            }
+                            
+                            if (!matched) {
+                                console.log(`⚠️ No matching option found for multi-select ${fieldType} with value: ${val}`);
+                            }
+                        }
+                        
+                        if (matchedCount > 0) {
                             field.dispatchEvent(new Event('change', { bubbles: true }));
                             highlightField(field);
                             fieldsFilled++;
-                            console.log(`✅ Select: ${fieldType} = ${value} (exact match)`);
-                            matched = true;
-                            break;
+                            console.log(`✅ Multi-select: ${fieldType} - ${matchedCount} options selected`);
                         }
-                    }
-                    
-                    // Try text content match if no exact value match
-                    if (!matched) {
+                    } else {
+                        // Handle single select
+                        let matched = false;
+                        
+                        // Try exact value match first
                         for (const option of options) {
-                            if (option.textContent.trim() === value) {
+                            if (option.value === value) {
                                 option.selected = true;
                                 field.dispatchEvent(new Event('change', { bubbles: true }));
                                 highlightField(field);
                                 fieldsFilled++;
-                                console.log(`✅ Select: ${fieldType} = ${value} (text match)`);
+                                console.log(`✅ Select: ${fieldType} = ${value} (exact match)`);
                                 matched = true;
                                 break;
                             }
                         }
-                    }
-                    
-                    if (!matched) {
-                        console.log(`⚠️ No matching option found for select ${fieldType} with value: ${value}`);
+                        
+                        // Try text content match if no exact value match
+                        if (!matched) {
+                            for (const option of options) {
+                                if (option.textContent.trim() === value) {
+                                    option.selected = true;
+                                    field.dispatchEvent(new Event('change', { bubbles: true }));
+                                    highlightField(field);
+                                    fieldsFilled++;
+                                    console.log(`✅ Select: ${fieldType} = ${value} (text match)`);
+                                    matched = true;
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        if (!matched) {
+                            console.log(`⚠️ No matching option found for select ${fieldType} with value: ${value}`);
+                        }
                     }
                 } else if (field.value !== undefined) {
                     // Handle regular input fields

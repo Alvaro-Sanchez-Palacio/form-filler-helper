@@ -11,7 +11,7 @@ class NotificationSystem {
         notification.innerHTML = `
             <div class="notification-header">
                 <h4 class="notification-title">${titleText}</h4>
-                <button class="notification-close" onclick="NotificationSystem.close(this)">&times;</button>
+                <button class="notification-close" data-notification-id="${notification.id}">&times;</button>
             </div>
             <p class="notification-message">${message}</p>
         `;
@@ -20,7 +20,10 @@ class NotificationSystem {
 
         // Auto-close after 5 seconds
         setTimeout(() => {
-            this.close(notification.querySelector('.notification-close'));
+            const closeButton = notification.querySelector('.notification-close');
+            if (closeButton) {
+                this.close(closeButton);
+            }
         }, 5000);
     }
 
@@ -102,6 +105,22 @@ class FormDataSidebar {
 
         // CSV file handling
         this.setupCsvFileHandling();
+        
+        // Contact details modal event listeners
+        document.getElementById('close-contact-details').addEventListener('click', () => {
+            this.hideContactDetailsModal();
+        });
+        
+        document.getElementById('close-contact-details-btn').addEventListener('click', () => {
+            this.hideContactDetailsModal();
+        });
+        
+        // Notification close button event delegation
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('notification-close')) {
+                NotificationSystem.close(e.target);
+            }
+        });
 
         // Process CSV button
         document.getElementById('process-csv-btn').addEventListener('click', () => {
@@ -113,11 +132,21 @@ class FormDataSidebar {
             if (e.target.classList.contains('modal')) {
                 this.hideContactModal();
                 this.hideCsvImportModal();
+                this.hideContactDetailsModal();
             }
         });
 
         // Handle contact item clicks using event delegation
         document.getElementById('contact-list').addEventListener('click', (e) => {
+            // Check if eye icon was clicked
+            if (e.target.closest('.eye-icon-btn')) {
+                e.stopPropagation(); // Prevent triggering the contact item click
+                const contactId = parseFloat(e.target.closest('.eye-icon-btn').dataset.contactId);
+                this.showContactDetailsModal(contactId);
+                return;
+            }
+            
+            // Handle regular contact item clicks
             const contactItem = e.target.closest('.contact-item.clickable');
             if (contactItem) {
                 const contactId = parseFloat(contactItem.dataset.contactId);
@@ -492,25 +521,47 @@ class FormDataSidebar {
 
             if (tabs && tabs[0]) {
                 console.log('📤 Sending message to tab:', tabs[0].id, tabs[0].url);
-                chrome.tabs.sendMessage(tabs[0].id, {
-                    action: 'fillForm',
-                    data: contact
-                }, (response) => {
-                    if (chrome.runtime.lastError) {
-                        console.error('❌ Error sending message:', chrome.runtime.lastError);
-                        NotificationSystem.show('Error filling form. Make sure you are on a page with form fields.', 'error');
-                    } else if (response && response.success) {
-                        console.log(`✅ Form filled successfully: ${response.fieldsFilled} fields filled`);
-                        if (response.fieldsFilled === 0) {
-                            NotificationSystem.show('No form fields were found to fill. Check the console for details.', 'warning');
+                
+                // Try to send message with retry logic
+                const sendMessageWithRetry = (retryCount = 0) => {
+                    chrome.tabs.sendMessage(tabs[0].id, {
+                        action: 'fillForm',
+                        data: contact
+                    }, (response) => {
+                        if (chrome.runtime.lastError) {
+                            const error = chrome.runtime.lastError;
+                            console.error('❌ Error sending message:', error.message || error);
+                            console.error('❌ Full error details:', JSON.stringify(error, null, 2));
+                            
+                            // If it's a connection error and we haven't retried too many times
+                            if (error.message && error.message.includes('Could not establish connection') && retryCount < 2) {
+                                console.log(`🔄 Retrying message send (attempt ${retryCount + 1}/3)...`);
+                                setTimeout(() => sendMessageWithRetry(retryCount + 1), 500);
+                                return;
+                            }
+                            
+                            // Provide helpful error message for connection issues
+                            console.error('❌ Cannot establish connection to content script');
+                            if (tabs[0].url.startsWith('chrome://') || tabs[0].url.startsWith('chrome-extension://') || tabs[0].url.startsWith('moz-extension://')) {
+                                NotificationSystem.show('Cannot access this page. Make sure you are on a regular webpage (not chrome:// or extension pages).', 'error');
+                            } else {
+                                NotificationSystem.show('Content script not loaded. Try refreshing the page and try again.', 'error');
+                            }
+                        } else if (response && response.success) {
+                            console.log(`✅ Form filled successfully: ${response.fieldsFilled} fields filled`);
+                            if (response.fieldsFilled === 0) {
+                                NotificationSystem.show('No form fields were found to fill. Check the console for details.', 'warning');
+                            } else {
+                                NotificationSystem.show(`Form filled successfully! ${response.fieldsFilled} fields were filled.`, 'success');
+                            }
                         } else {
-                            NotificationSystem.show(`Form filled successfully! ${response.fieldsFilled} fields were filled.`, 'success');
+                            console.log('⚠️ Form filling response:', response);
+                            NotificationSystem.show('Form filling completed, but some fields may not have been found.', 'warning');
                         }
-                    } else {
-                        console.log('⚠️ Form filling response:', response);
-                        NotificationSystem.show('Form filling completed, but some fields may not have been found.', 'warning');
-                    }
-                });
+                    });
+                };
+                
+                sendMessageWithRetry();
             } else {
                 console.error('❌ No active tab found');
                 NotificationSystem.show('No active tab found.', 'error');
@@ -539,13 +590,105 @@ class FormDataSidebar {
                 </div>
             `;
         } else {
-            contactList.innerHTML = contacts.map(contact => `
-                <div class="contact-item clickable" data-contact-id="${contact.id}">
-                    <div class="contact-name">${contact.firstName} ${contact.familyName}</div>
-                    <div class="contact-address">${contact.address}</div>
-                    <div class="contact-category">${contact.category}</div>
-                </div>
-            `).join('');
+            contactList.innerHTML = contacts.map(contact => {
+                // Create a preview of key fields to help distinguish records
+                const previewFields = [];
+                
+                // Get the actual CSV data from the contact object
+                const csvData = contact.data || {};
+                
+                // Get all non-empty fields from the CSV data
+                const allFields = Object.entries(csvData).filter(([key, value]) => 
+                    value && value.toString().trim()
+                );
+                
+                // Priority fields to show first (with icons)
+                const priorityFields = {
+                    'email': '📧',
+                    'e-mail': '📧',
+                    'mail': '📧',
+                    'phone': '📞',
+                    'telephone': '📞',
+                    'mobile': '📞',
+                    'cell': '📞',
+                    'name': '👤',
+                    'firstname': '👤',
+                    'first-name': '👤',
+                    'familyname': '👤',
+                    'family-name': '👤',
+                    'lastname': '👤',
+                    'last-name': '👤',
+                    'username': '👤',
+                    'user': '👤'
+                };
+                
+                // Add priority fields first
+                for (const [key, value] of allFields) {
+                    const lowerKey = key.toLowerCase();
+                    if (priorityFields[lowerKey] && previewFields.length < 4) {
+                        previewFields.push(`${priorityFields[lowerKey]} ${value}`);
+                    }
+                }
+                
+                // Add other fields if we have space
+                for (const [key, value] of allFields) {
+                    const lowerKey = key.toLowerCase();
+                    if (!priorityFields[lowerKey] && previewFields.length < 4) {
+                        // Truncate long values
+                        const displayValue = value.toString().length > 20 
+                            ? value.toString().substring(0, 20) + '...' 
+                            : value.toString();
+                        previewFields.push(`${key}: ${displayValue}`);
+                    }
+                }
+                
+                // Create a display name from available name fields in CSV data
+                let displayName = 'Contact';
+                const nameFields = ['name', 'firstname', 'first-name', 'username', 'user'];
+                for (const field of nameFields) {
+                    if (csvData[field]) {
+                        displayName = csvData[field];
+                        break;
+                    }
+                }
+                
+                // Try to combine first and last name from CSV data
+                if (csvData['firstname'] || csvData['first-name']) {
+                    const firstName = csvData['firstname'] || csvData['first-name'] || '';
+                    const lastName = csvData['familyname'] || csvData['family-name'] || csvData['lastname'] || csvData['last-name'] || '';
+                    if (firstName || lastName) {
+                        displayName = `${firstName} ${lastName}`.trim();
+                    }
+                }
+                
+                // If still no name, try to use the first non-empty field as display name
+                if (displayName === 'Contact' && allFields.length > 0) {
+                    displayName = allFields[0][1].toString();
+                    if (displayName.length > 20) {
+                        displayName = displayName.substring(0, 20) + '...';
+                    }
+                }
+                
+                // Limit preview to 4 lines max
+                const preview = previewFields.slice(0, 4).join('<br>');
+                
+                return `
+                    <div class="contact-item clickable" data-contact-id="${contact.id}">
+                        <div class="contact-header">
+                            <div class="contact-name">${displayName}</div>
+                            <div class="contact-actions">
+                                <button class="eye-icon-btn" data-contact-id="${contact.id}" title="View details">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="contact-preview">${preview}</div>
+                    </div>
+                `;
+            }).join('');
         }
 
         // Update contact count
@@ -568,6 +711,60 @@ class FormDataSidebar {
         } catch (error) {
             console.error('Error saving contacts:', error);
         }
+    }
+
+    showContactDetailsModal(contactId) {
+        const contact = this.contacts.find(c => c.id === contactId);
+        if (!contact) {
+            console.error('Contact not found with ID:', contactId);
+            return;
+        }
+
+        const modal = document.getElementById('contact-details-modal');
+        const content = document.getElementById('contact-details-content');
+        
+        // Get CSV data
+        const csvData = contact.data || {};
+        
+        // Create contact details HTML
+        let detailsHTML = '';
+        
+        // Add all CSV fields
+        Object.entries(csvData).forEach(([key, value]) => {
+            if (value && value.toString().trim()) {
+                const displayKey = key.replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                detailsHTML += `
+                    <div class="contact-detail-item">
+                        <div class="contact-detail-label">${displayKey}:</div>
+                        <div class="contact-detail-value">${value}</div>
+                    </div>
+                `;
+            }
+        });
+        
+        // Add contact metadata
+        detailsHTML += `
+            <div class="contact-detail-item">
+                <div class="contact-detail-label">Contact ID:</div>
+                <div class="contact-detail-value">${contact.id}</div>
+            </div>
+            <div class="contact-detail-item">
+                <div class="contact-detail-label">Category:</div>
+                <div class="contact-detail-value">${contact.category || 'General'}</div>
+            </div>
+        `;
+        
+        if (detailsHTML === '') {
+            detailsHTML = '<div class="contact-detail-value empty">No contact details available</div>';
+        }
+        
+        content.innerHTML = detailsHTML;
+        modal.classList.add('show');
+    }
+
+    hideContactDetailsModal() {
+        const modal = document.getElementById('contact-details-modal');
+        modal.classList.remove('show');
     }
 }
 
