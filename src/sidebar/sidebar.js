@@ -208,17 +208,6 @@ class FormDataSidebar {
             }
 
             const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
-            const requiredHeaders = ['email', 'family-name', 'first-name'];
-            
-            // Check for required headers
-            const missingHeaders = requiredHeaders.filter(req => 
-                !headers.some(h => h === req)
-            );
-            
-            if (missingHeaders.length > 0) {
-                NotificationSystem.show(`Missing required columns: ${missingHeaders.join(', ')}`, 'error');
-                return;
-            }
 
             const newEmails = [];
             const errors = [];
@@ -236,11 +225,7 @@ class FormDataSidebar {
                         emailData[header] = values[index] || '';
                     });
 
-                    // Validate required fields
-                    if (!emailData.email || !emailData['family-name'] || !emailData['first-name']) {
-                        errors.push(`Row ${i + 1}: Missing required fields`);
-                        continue;
-                    }
+                    // No hard validation: accept arbitrary CSV shapes
 
                     // Check for duplicates if skipDuplicates is enabled
                     if (skipDuplicates && this.contacts.some(c => c.address === emailData.email)) {
@@ -253,9 +238,9 @@ class FormDataSidebar {
                         // Store all CSV data dynamically
                         data: emailData,
                         // Keep essential fields for display and compatibility
-                        address: emailData.email,
-                        familyName: emailData['family-name'],
-                        firstName: emailData['first-name'],
+                        address: emailData.email || emailData.address || '',
+                        familyName: emailData['family-name'] || emailData['family_name'] || emailData.lastname || emailData['last-name'] || '',
+                        firstName: emailData['first-name'] || emailData['first_name'] || emailData.firstname || '',
                         category: 'personal', // Default category
                         // Store CSV headers for dynamic form filling
                         csvHeaders: headers
