@@ -178,6 +178,14 @@ function findFormField(possibleIdentifiers) {
             isRadioGroup = true; // Treat checkboxes similar to radio buttons
             break;
         }
+        
+        // Strategy 11: Check for single checkboxes by ID
+        const singleCheckbox = document.getElementById(identifier);
+        if (singleCheckbox && singleCheckbox.type === 'checkbox') {
+            field = singleCheckbox;
+            isRadioGroup = false; // Single checkbox, not a group
+            break;
+        }
     }
     
     return { field, isRadioGroup };
@@ -302,23 +310,39 @@ function fillFormWithData(formData) {
                     const matchResult = matchFormValue(field, value, isRadioGroup);
                     
                     if (matchResult.success) {
-                        const radioGroup = document.querySelectorAll(`input[type="radio"][name="${field.name}"], input[type="checkbox"][name="${field.name}"]`);
+                        const groupSelector = `input[type="radio"][name="${field.name}"], input[type="checkbox"][name="${field.name}"]`;
+                        const groupOptions = document.querySelectorAll(groupSelector);
                         
-                        // First uncheck all options in the group
-                        radioGroup.forEach(option => {
-                            option.checked = false;
-                        });
-                        
-                        // Check the matched option
+                        // If matchedOption is provided, we uncheck the group and set it
                         if (matchResult.matchedOption) {
-                            matchResult.matchedOption.checked = true;
+                            groupOptions.forEach(option => { option.checked = false; });
+                            matchResult.matchedOption.checked = matchResult.setChecked === false ? false : true;
                             matchResult.matchedOption.dispatchEvent(new Event('change', { bubbles: true }));
                             highlightField(matchResult.matchedOption);
                             fieldsFilled++;
                             console.log(`✅ Radio/Checkbox: ${field.name} = ${matchResult.matchedValue} (matched from ${value})`);
++                        } else if (field.type === 'checkbox' && (matchResult.setChecked === true || matchResult.setChecked === false)) {
++                            // Single checkbox without name-group: set directly
++                            field.checked = matchResult.setChecked === true;
++                            field.dispatchEvent(new Event('change', { bubbles: true }));
++                            highlightField(field);
++                            fieldsFilled++;
++                            console.log(`✅ Checkbox: ${field.id || field.name} set to ${field.checked}`);
                         }
                     } else {
-                        console.log(`⚠️ No matching option found for ${field.name} with value: ${value}`);
+                        console.log(`⚠️ No matching option found for ${field.name || field.id} with value: ${value}`);
+                    }
+                } else if (field.type === 'checkbox') {
+                    // Handle single checkboxes
+                    const matchResult = matchFormValue(field, value, false);
+                    if (matchResult.success && (matchResult.setChecked === true || matchResult.setChecked === false)) {
+                        field.checked = matchResult.setChecked === true;
+                        field.dispatchEvent(new Event('change', { bubbles: true }));
+                        highlightField(field);
+                        fieldsFilled++;
+                        console.log(`✅ Checkbox: ${field.id || field.name} set to ${field.checked} (from ${value})`);
+                    } else {
+                        console.log(`⚠️ Could not determine checkbox state for ${field.id || field.name} with value: ${value}`);
                     }
                 } else if (field.value !== undefined) {
                     // Handle regular input fields
