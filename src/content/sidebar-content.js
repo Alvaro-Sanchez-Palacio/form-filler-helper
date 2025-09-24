@@ -116,22 +116,38 @@ function findFormField(possibleIdentifiers) {
     let isRadioGroup = false;
     
     for (const identifier of possibleIdentifiers) {
-        // Strategy 1: Exact ID match
+        // Strategy 1: Check for radio button groups FIRST (before individual ID matches)
+        const radioGroup = document.querySelectorAll(`input[type="radio"][name="${identifier}"]`);
+        if (radioGroup.length > 0) {
+            field = radioGroup[0];
+            isRadioGroup = true;
+            break;
+        }
+        
+        // Strategy 2: Check for checkbox groups FIRST (before individual ID matches)
+        const checkboxGroup = document.querySelectorAll(`input[type="checkbox"][name="${identifier}"]`);
+        if (checkboxGroup.length > 0) {
+            field = checkboxGroup[0];
+            isRadioGroup = true; // Treat checkboxes similar to radio buttons
+            break;
+        }
+        
+        // Strategy 3: Exact ID match
         field = document.getElementById(identifier);
         if (field) break;
         
-        // Strategy 2: Partial ID match (contains)
+        // Strategy 4: Partial ID match (contains)
         const idElements = document.querySelectorAll(`[id*="${identifier}"]`);
         if (idElements.length > 0) {
             field = idElements[0];
             break;
         }
         
-        // Strategy 3: Name attribute match
+        // Strategy 5: Name attribute match
         field = document.querySelector(`input[name="${identifier}"], select[name="${identifier}"], textarea[name="${identifier}"]`);
         if (field) break;
         
-        // Strategy 4: Partial name match
+        // Strategy 6: Partial name match
         const nameElements = document.querySelectorAll(`input[name*="${identifier}"], select[name*="${identifier}"], textarea[name*="${identifier}"]`);
         if (nameElements.length > 0) {
             field = nameElements[0];
@@ -163,23 +179,7 @@ function findFormField(possibleIdentifiers) {
         field = document.querySelector(`.${identifier}, [class*="${identifier}"]`);
         if (field) break;
         
-        // Strategy 9: Check for radio button groups
-        const radioGroup = document.querySelectorAll(`input[type="radio"][name="${identifier}"]`);
-        if (radioGroup.length > 0) {
-            field = radioGroup[0];
-            isRadioGroup = true;
-            break;
-        }
-        
-        // Strategy 10: Check for checkbox groups
-        const checkboxGroup = document.querySelectorAll(`input[type="checkbox"][name="${identifier}"]`);
-        if (checkboxGroup.length > 0) {
-            field = checkboxGroup[0];
-            isRadioGroup = true; // Treat checkboxes similar to radio buttons
-            break;
-        }
-        
-        // Strategy 11: Check for single checkboxes by ID
+        // Strategy 9: Check for single checkboxes by ID
         const singleCheckbox = document.getElementById(identifier);
         if (singleCheckbox && singleCheckbox.type === 'checkbox') {
             field = singleCheckbox;
