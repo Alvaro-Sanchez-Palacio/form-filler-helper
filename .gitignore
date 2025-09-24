@@ -66,6 +66,7 @@ jspm_packages/
 *.zip
 *.crx
 *.pem
+*.gz
 
 # Temporary files
 tmp/
