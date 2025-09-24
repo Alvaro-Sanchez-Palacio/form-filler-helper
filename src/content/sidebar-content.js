@@ -353,12 +353,17 @@ function fillFormWithData(formData) {
                     }
                 } else if (field.value !== undefined) {
                     // Handle regular input fields
-                    field.value = value;
-                    field.dispatchEvent(new Event('input', { bubbles: true }));
-                    field.dispatchEvent(new Event('change', { bubbles: true }));
-                    highlightField(field);
-                    fieldsFilled++;
-                    console.log(`✅ Field: ${fieldType} = ${value}`);
+                    if (field.type === 'file') {
+                        // Skip file inputs - they can't be set programmatically for security reasons
+                        console.log(`⚠️ Skipping file input: ${fieldType} (cannot be set programmatically)`);
+                    } else {
+                        field.value = value;
+                        field.dispatchEvent(new Event('input', { bubbles: true }));
+                        field.dispatchEvent(new Event('change', { bubbles: true }));
+                        highlightField(field);
+                        fieldsFilled++;
+                        console.log(`✅ Field: ${fieldType} = ${value}`);
+                    }
                 }
             } else {
                 console.log(`⚠️ No form field found for ${fieldType} with identifiers:`, identifiers);
