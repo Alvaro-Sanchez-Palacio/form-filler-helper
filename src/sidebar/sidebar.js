@@ -477,8 +477,20 @@ class FormDataSidebar {
         });
 
         // Send message to content script to fill the form
+        if (typeof chrome === 'undefined' || !chrome.tabs) {
+            console.error('❌ Chrome APIs not available');
+            NotificationSystem.show('Chrome extension APIs not available.', 'error');
+            return;
+        }
+
         chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-            if (tabs[0]) {
+            if (chrome.runtime.lastError) {
+                console.error('❌ Error querying tabs:', chrome.runtime.lastError);
+                NotificationSystem.show('Error accessing browser tabs.', 'error');
+                return;
+            }
+
+            if (tabs && tabs[0]) {
                 console.log('📤 Sending message to tab:', tabs[0].id, tabs[0].url);
                 chrome.tabs.sendMessage(tabs[0].id, {
                     action: 'fillForm',
