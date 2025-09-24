@@ -193,13 +193,14 @@ function findFormField(possibleIdentifiers) {
 
 // Intelligent value matching for radio buttons and checkboxes
 function matchFormValue(field, value, isRadioGroup) {
-    // If this is a single checkbox (boolean), set checked state directly
+    // Handle checkboxes (both single and groups)
     if (field.type === 'checkbox') {
         const groupName = field.name;
         const groupOptions = groupName ? document.querySelectorAll(`input[type="checkbox"][name="${groupName}"]`) : [];
         const isSingleCheckbox = !groupName || groupOptions.length <= 1;
 
         if (isSingleCheckbox) {
+            // Single checkbox - set based on boolean value
             const truthy = ['true', '1', 'yes', 'y', 'on', 'checked'];
             const falsy = ['false', '0', 'no', 'n', 'off', 'unchecked', ''];
             const normalized = String(value).trim().toLowerCase();
@@ -214,6 +215,33 @@ function matchFormValue(field, value, isRadioGroup) {
             if (field.value && field.value.toLowerCase() === normalized) {
                 return { success: true, matchedValue: true, matchedOption: field, setChecked: true };
             }
+            return { success: false, matchedValue: null };
+        } else {
+            // Multiple checkboxes with same name - try to match by value or ID
+            const normalized = String(value).trim().toLowerCase();
+            
+            // Try to match by checkbox value
+            for (const option of groupOptions) {
+                if (option.value && option.value.toLowerCase() === normalized) {
+                    return { success: true, matchedValue: option.value, matchedOption: option };
+                }
+            }
+            
+            // Try to match by ID (e.g., "my-check-1", "my-check-2")
+            for (const option of groupOptions) {
+                if (option.id && option.id.toLowerCase().includes(normalized)) {
+                    return { success: true, matchedValue: option.value, matchedOption: option };
+                }
+            }
+            
+            // If value is "checked" or "unchecked", apply to all checkboxes in group
+            if (normalized === 'checked') {
+                return { success: true, matchedValue: 'checked', matchedOption: groupOptions[0], setAllChecked: true };
+            }
+            if (normalized === 'unchecked') {
+                return { success: true, matchedValue: 'unchecked', matchedOption: groupOptions[0], setAllChecked: false };
+            }
+            
             return { success: false, matchedValue: null };
         }
     }
@@ -320,9 +348,22 @@ function fillFormWithData(formData) {
                         const groupSelector = `input[type="radio"][name="${field.name}"], input[type="checkbox"][name="${field.name}"]`;
                         const groupOptions = document.querySelectorAll(groupSelector);
                         
+                        // Handle checkbox groups with setAllChecked
+                        if (matchResult.setAllChecked !== undefined) {
+                            groupOptions.forEach(option => {
+                                option.checked = matchResult.setAllChecked;
+                                option.dispatchEvent(new Event('change', { bubbles: true }));
+                                highlightField(option);
+                            });
+                            fieldsFilled++;
+                            console.log(`✅ Checkbox Group: ${field.name} all set to ${matchResult.setAllChecked}`);
+                        }
                         // If matchedOption is provided, we uncheck the group and set it
-                        if (matchResult.matchedOption) {
-                            groupOptions.forEach(option => { option.checked = false; });
+                        else if (matchResult.matchedOption) {
+                            if (field.type === 'radio') {
+                                // For radio buttons, uncheck all first
+                                groupOptions.forEach(option => { option.checked = false; });
+                            }
                             matchResult.matchedOption.checked = matchResult.setChecked === false ? false : true;
                             matchResult.matchedOption.dispatchEvent(new Event('change', { bubbles: true }));
                             highlightField(matchResult.matchedOption);
