@@ -207,22 +207,48 @@ class FormDataSidebar {
                 return;
             }
 
-            const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+            // Simple CSV parser that handles quoted fields
+            const parseCSVLine = (line) => {
+                const result = [];
+                let current = '';
+                let inQuotes = false;
+                
+                for (let i = 0; i < line.length; i++) {
+                    const char = line[i];
+                    if (char === '"') {
+                        inQuotes = !inQuotes;
+                    } else if (char === ',' && !inQuotes) {
+                        result.push(current.trim());
+                        current = '';
+                    } else {
+                        current += char;
+                    }
+                }
+                result.push(current.trim());
+                return result;
+            };
+
+            const headers = parseCSVLine(lines[0]).map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
 
             const newEmails = [];
             const errors = [];
 
             for (let i = 1; i < lines.length; i++) {
                 try {
-                    const values = lines[i].split(',').map(v => v.trim());
-                    if (values.length !== headers.length) {
-                        errors.push(`Row ${i + 1}: Column count mismatch`);
-                        continue;
+                    const values = parseCSVLine(lines[i]).map(v => v.replace(/^"|"$/g, '').trim());
+                    
+                    // Pad or truncate values to match header count
+                    const paddedValues = [...values];
+                    while (paddedValues.length < headers.length) {
+                        paddedValues.push('');
+                    }
+                    if (paddedValues.length > headers.length) {
+                        paddedValues.splice(headers.length);
                     }
 
                     const emailData = {};
                     headers.forEach((header, index) => {
-                        emailData[header] = values[index] || '';
+                        emailData[header] = paddedValues[index] || '';
                     });
 
                     // No hard validation: accept arbitrary CSV shapes
