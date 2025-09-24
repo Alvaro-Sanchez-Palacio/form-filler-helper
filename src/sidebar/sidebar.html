@@ -11,9 +11,11 @@
         <header class="sidebar-header">
             <h1>Form Filler Helper</h1>
             <div class="header-actions">
-                <button class="add-btn" id="add-contact-btn" title="Add Contact">+</button>
+                <button class="add-btn" id="generate-csv-btn" title="Generate CSV from Form">+</button>
+                <button class="header-import-btn" id="generate-contacts-btn" title="Generate Random Contacts">🎲</button>
                 <button class="header-import-btn" id="import-csv-btn" title="Import CSV">📁</button>
                 <button class="export-btn" id="export-csv-btn" title="Export CSV">💾</button>
+                <button class="cleanup-btn" id="cleanup-btn" title="Clear All Contacts">🗑️</button>
             </div>
         </header>
         
@@ -23,7 +25,7 @@
         </div>
 
         <div class="search-container">
-            <input type="text" id="search-input" placeholder="Search contacts...">
+            <input type="text" id="search-input" placeholder="Search contacts... (double-click to clear)">
         </div>
 
         <div class="contact-list" id="contact-list">
@@ -35,63 +37,6 @@
         </div>
     </div>
 
-    <!-- Add/Edit Contact Modal -->
-    <div class="modal" id="contact-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="modal-title">Add Contact</h2>
-                <button class="close-btn" id="close-modal">&times;</button>
-            </div>
-            <form id="contact-form">
-                <div class="form-group">
-                    <label for="contact-address">Email Address *</label>
-                    <input type="email" id="contact-address" required>
-                </div>
-                <div class="form-group">
-                    <label for="family-name">Family Name *</label>
-                    <input type="text" id="family-name" required>
-                </div>
-                <div class="form-group">
-                    <label for="first-name">First Name *</label>
-                    <input type="text" id="first-name" required>
-                </div>
-                <div class="form-group">
-                    <label for="usage-name">Usage Name</label>
-                    <input type="text" id="usage-name">
-                </div>
-                <div class="form-group">
-                    <label for="birth-date">Birth Date</label>
-                    <input type="date" id="birth-date">
-                </div>
-                <div class="form-group">
-                    <label for="postal-code">Postal Code</label>
-                    <input type="text" id="postal-code">
-                </div>
-                <div class="form-group">
-                    <label for="tax-income">Tax Income</label>
-                    <input type="number" id="tax-income">
-                </div>
-                <div class="form-group">
-                    <label for="tax-shares">Tax Shares</label>
-                    <input type="number" id="tax-shares">
-                </div>
-                <div class="form-group">
-                    <label for="category">Category</label>
-                    <select id="category">
-                        <option value="personal">Personal</option>
-                        <option value="business">Business</option>
-                        <option value="vehicle">Vehicle</option>
-                        <option value="tax">Tax</option>
-                        <option value="other">Other</option>
-                    </select>
-                </div>
-                <div class="modal-actions">
-                    <button type="button" class="cancel-btn" id="cancel-contact">Cancel</button>
-                    <button type="submit" class="save-btn">Save</button>
-                </div>
-            </form>
-        </div>
-    </div>
 
     <!-- CSV Import Modal -->
     <div class="modal compact-modal" id="csv-import-modal">

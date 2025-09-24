@@ -130,9 +130,14 @@ class FormDataSidebar {
     }
 
     setupEventListeners() {
-        // Add contact button
-        document.getElementById('add-contact-btn').addEventListener('click', () => {
-            this.showContactModal();
+        // Generate CSV button
+        document.getElementById('generate-csv-btn').addEventListener('click', () => {
+            this.generateCSVFromForm();
+        });
+
+        // Generate Random Contacts button
+        document.getElementById('generate-contacts-btn').addEventListener('click', () => {
+            this.generateRandomContacts();
         });
 
         // Import CSV button
@@ -145,28 +150,26 @@ class FormDataSidebar {
             this.exportToCsv();
         });
 
+        // Cleanup button
+        document.getElementById('cleanup-btn').addEventListener('click', () => {
+            this.cleanupContacts();
+        });
+
         // Search input
-        document.getElementById('search-input').addEventListener('input', (e) => {
+        const searchInput = document.getElementById('search-input');
+        searchInput.addEventListener('input', (e) => {
             this.filterContacts(e.target.value);
+        });
+        
+        // Clear search on double-click
+        searchInput.addEventListener('dblclick', (e) => {
+            e.target.value = '';
+            this.filterContacts('');
         });
 
         // Modal close buttons
-        document.getElementById('close-modal').addEventListener('click', () => {
-            this.hideContactModal();
-        });
-
         document.getElementById('close-csv-modal').addEventListener('click', () => {
             this.hideCsvImportModal();
-        });
-
-        document.getElementById('cancel-contact').addEventListener('click', () => {
-            this.hideContactModal();
-        });
-
-        // Contact form submission
-        document.getElementById('contact-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            this.saveContact();
         });
 
         // CSV file handling
@@ -201,7 +204,6 @@ class FormDataSidebar {
         // Close modals when clicking outside
         document.addEventListener('click', (e) => {
             if (e.target.classList.contains('modal')) {
-                this.hideContactModal();
                 this.hideCsvImportModal();
                 this.hideContactDetailsModal();
             }
@@ -442,46 +444,281 @@ class FormDataSidebar {
         URL.revokeObjectURL(url);
     }
 
-    showContactModal(contact = null) {
-        this.currentEditId = contact ? contact.id : null;
-        const modal = document.getElementById('contact-modal');
-        const title = document.getElementById('modal-title');
-        
-        if (contact) {
-            title.textContent = 'Edit Contact';
-            const contactAddressField = document.getElementById('contact-address');
-            const familyNameField = document.getElementById('family-name');
-            const firstNameField = document.getElementById('first-name');
-            const usageNameField = document.getElementById('usage-name');
-            const birthDateField = document.getElementById('birth-date');
-            const postalCodeField = document.getElementById('postal-code');
-            const taxIncomeField = document.getElementById('tax-income');
-            const taxSharesField = document.getElementById('tax-shares');
-            const categoryField = document.getElementById('category');
+    async generateCSVFromForm() {
+        try {
+            const response = await this.sendMessageToContentScript({ action: 'generateCSV' });
             
-            if (contactAddressField) contactAddressField.value = contact.address;
-            if (familyNameField) familyNameField.value = contact.familyName;
-            if (firstNameField) firstNameField.value = contact.firstName;
-            if (usageNameField) usageNameField.value = contact.usageName;
-            if (birthDateField) birthDateField.value = contact.birthDate;
-            if (postalCodeField) postalCodeField.value = contact.postalCode;
-            if (taxIncomeField) taxIncomeField.value = contact.taxIncome;
-            if (taxSharesField) taxSharesField.value = contact.taxShares;
-            if (categoryField) categoryField.value = contact.category;
-        } else {
-            title.textContent = 'Add Contact';
-            const contactForm = document.getElementById('contact-form');
-            if (contactForm) {
-                contactForm.reset();
+            if (response && response.success) {
+                console.log(`✅ CSV generated successfully: ${response.fieldCount} fields found`);
+                this.downloadGeneratedCSV(response.csvContent, response.fields);
+                
+                // Calculate number of rows generated
+                const rowCount = response.csvContent.split('\n').length - 1; // Subtract header row
+                NotificationSystem.show(`Test CSV generated! ${response.fieldCount} fields, ${rowCount} test rows created.`, 'success');
+            } else {
+                console.log('⚠️ CSV generation response:', response);
+                NotificationSystem.show('Failed to generate CSV: ' + (response.error || 'Unknown error'), 'error');
             }
+        } catch (error) {
+            console.error('❌ CSV generation error:', error);
+            NotificationSystem.show(error.message, 'error');
         }
-        
-        modal.classList.add('show');
     }
 
-    hideContactModal() {
-        document.getElementById('contact-modal').classList.remove('show');
-        this.currentEditId = null;
+    downloadGeneratedCSV(csvContent, fields) {
+        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `form-test-data-${new Date().toISOString().split('T')[0]}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    async generateRandomContacts() {
+        try {
+            const response = await this.sendMessageToContentScript({ action: 'generateCSV' });
+            
+            if (response && response.success) {
+                console.log(`✅ Random contacts generated successfully: ${response.fieldCount} fields found`);
+                this.processRandomContacts(response.fields);
+                
+                // Calculate number of contacts generated
+                const maxOptions = Math.max(...response.fields.map(field => field.options.length || 1));
+                const contactCount = Math.max(maxOptions, 10);
+                NotificationSystem.show(`Random contacts generated! ${contactCount} contacts added to your list.`, 'success');
+            } else {
+                console.log('⚠️ Random contacts generation response:', response);
+                NotificationSystem.show('Failed to generate random contacts: ' + (response.error || 'Unknown error'), 'error');
+            }
+        } catch (error) {
+            console.error('❌ Random contacts generation error:', error);
+            NotificationSystem.show(error.message, 'error');
+        }
+    }
+
+    processRandomContacts(fields) {
+        // Calculate number of contacts to generate
+        const maxOptions = Math.max(...fields.map(field => field.options.length || 1));
+        const contactCount = Math.max(maxOptions, 10);
+        
+        const newContacts = [];
+        
+        for (let i = 0; i < contactCount; i++) {
+            const contactData = {};
+            const csvHeaders = [];
+            
+            fields.forEach(field => {
+                let value = '';
+                
+                if (field.options.length > 0) {
+                    // For fields with options, cycle through them
+                    const optionIndex = i % field.options.length;
+                    value = field.options[optionIndex].value;
+                } else {
+                    // For fields without options, generate random values
+                    value = this.getRandomValueForField(field.type, field.name, i);
+                }
+                
+                contactData[field.name] = value;
+                csvHeaders.push(field.name);
+            });
+            
+            // Create contact object
+            const contact = {
+                id: Date.now() + Math.random() + i,
+                data: contactData,
+                csvHeaders: csvHeaders,
+                category: 'generated'
+            };
+            
+            newContacts.push(contact);
+        }
+        
+        // Add to existing contacts
+        this.contacts = [...this.contacts, ...newContacts];
+        
+        // Save and render
+        this.saveContacts();
+        this.renderContactList();
+    }
+
+    getRandomValueForField(fieldType, fieldName, index) {
+        const lowerName = (fieldName || '').toLowerCase();
+        
+        // Common name patterns
+        if (lowerName.includes('first') || lowerName.includes('given')) {
+            return this.getRandomFirstName(index);
+        }
+        if (lowerName.includes('last') || lowerName.includes('family') || lowerName.includes('surname')) {
+            return this.getRandomLastName(index);
+        }
+        if (lowerName.includes('email') || lowerName.includes('mail')) {
+            return this.getRandomEmail(index);
+        }
+        if (lowerName.includes('phone') || lowerName.includes('tel') || lowerName.includes('mobile')) {
+            return this.getRandomPhone(index);
+        }
+        if (lowerName.includes('address') || lowerName.includes('street')) {
+            return this.getRandomAddress(index);
+        }
+        if (lowerName.includes('city')) {
+            return this.getRandomCity(index);
+        }
+        if (lowerName.includes('zip') || lowerName.includes('postal')) {
+            return this.getRandomZipCode(index);
+        }
+        if (lowerName.includes('company') || lowerName.includes('organization')) {
+            return this.getRandomCompany(index);
+        }
+        if (lowerName.includes('job') || lowerName.includes('title') || lowerName.includes('position')) {
+            return this.getRandomJobTitle(index);
+        }
+        
+        // Field type based generation
+        switch (fieldType) {
+            case 'text':
+            case 'search':
+                return this.getRandomText(index);
+            case 'email':
+                return this.getRandomEmail(index);
+            case 'password':
+                return this.getRandomPassword(index);
+            case 'tel':
+                return this.getRandomPhone(index);
+            case 'url':
+                return this.getRandomUrl(index);
+            case 'number':
+                return this.getRandomNumber(index);
+            case 'date':
+                return this.getRandomDate(index);
+            case 'time':
+                return this.getRandomTime(index);
+            case 'datetime-local':
+                return this.getRandomDateTime(index);
+            case 'color':
+                return this.getRandomColor(index);
+            case 'range':
+                return this.getRandomRange(index);
+            case 'textarea':
+                return this.getRandomTextArea(index);
+            default:
+                return this.getRandomText(index);
+        }
+    }
+
+    // Random data generators (copied from content script for sidebar use)
+    getRandomFirstName(index) {
+        const names = ['John', 'Jane', 'Michael', 'Sarah', 'David', 'Emily', 'James', 'Jessica', 'Robert', 'Ashley', 'William', 'Amanda', 'Richard', 'Jennifer', 'Charles', 'Lisa', 'Joseph', 'Nancy', 'Thomas', 'Karen'];
+        return names[index % names.length];
+    }
+
+    getRandomLastName(index) {
+        const names = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson', 'Martin'];
+        return names[index % names.length];
+    }
+
+    getRandomEmail(index) {
+        const domains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'company.com', 'example.org'];
+        const firstNames = ['john', 'jane', 'mike', 'sarah', 'david', 'emily', 'james', 'jessica', 'bob', 'alice'];
+        const firstName = firstNames[index % firstNames.length];
+        const domain = domains[index % domains.length];
+        return `${firstName}${index + 1}@${domain}`;
+    }
+
+    getRandomPhone(index) {
+        const areaCodes = ['555', '123', '456', '789', '321', '654', '987', '147', '258', '369'];
+        const areaCode = areaCodes[index % areaCodes.length];
+        const number = String(1000000 + (index * 12345)).slice(1);
+        return `+1-${areaCode}-${number.slice(0, 3)}-${number.slice(3)}`;
+    }
+
+    getRandomAddress(index) {
+        const streets = ['Main St', 'Oak Ave', 'Pine Rd', 'Elm St', 'Cedar Ln', 'Maple Dr', 'First St', 'Second Ave', 'Park Rd', 'Garden St'];
+        const street = streets[index % streets.length];
+        const number = 100 + (index * 7);
+        return `${number} ${street}`;
+    }
+
+    getRandomCity(index) {
+        const cities = ['New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix', 'Philadelphia', 'San Antonio', 'San Diego', 'Dallas', 'San Jose', 'Austin', 'Jacksonville', 'Fort Worth', 'Columbus', 'Charlotte', 'San Francisco', 'Indianapolis', 'Seattle', 'Denver', 'Washington'];
+        return cities[index % cities.length];
+    }
+
+    getRandomZipCode(index) {
+        return String(10000 + (index * 123)).slice(0, 5);
+    }
+
+    getRandomCompany(index) {
+        const companies = ['Acme Corp', 'Tech Solutions', 'Global Industries', 'Innovation Inc', 'Future Systems', 'Digital Works', 'Creative Labs', 'Smart Solutions', 'NextGen Corp', 'Advanced Tech', 'Modern Systems', 'Elite Services', 'Prime Solutions', 'Ultimate Corp', 'Super Systems'];
+        return companies[index % companies.length];
+    }
+
+    getRandomJobTitle(index) {
+        const titles = ['Software Engineer', 'Marketing Manager', 'Sales Representative', 'Project Manager', 'Data Analyst', 'UX Designer', 'Product Manager', 'Business Analyst', 'Operations Manager', 'HR Specialist', 'Financial Analyst', 'Customer Success', 'DevOps Engineer', 'Quality Assurance', 'Content Writer'];
+        return titles[index % titles.length];
+    }
+
+    getRandomText(index) {
+        const texts = ['Sample Text', 'Test Data', 'Random Content', 'Example Value', 'Demo Text', 'Sample Input', 'Test Value', 'Example Data', 'Random Text', 'Sample Content'];
+        return texts[index % texts.length];
+    }
+
+    getRandomPassword(index) {
+        const passwords = ['password123', 'testpass456', 'demo789', 'sample123', 'test456', 'demo789', 'pass123', 'test789', 'demo456', 'sample789'];
+        return passwords[index % passwords.length];
+    }
+
+    getRandomUrl(index) {
+        const domains = ['example.com', 'test.org', 'demo.net', 'sample.io', 'example.org', 'test.com', 'demo.org', 'sample.net', 'example.io', 'test.net'];
+        const domain = domains[index % domains.length];
+        return `https://www.${domain}/page${index + 1}`;
+    }
+
+    getRandomNumber(index) {
+        return String(100 + (index * 23));
+    }
+
+    getRandomDate(index) {
+        const startDate = new Date(1990, 0, 1);
+        const endDate = new Date(2005, 11, 31);
+        const randomTime = startDate.getTime() + (index * 1000000000) % (endDate.getTime() - startDate.getTime());
+        const randomDate = new Date(randomTime);
+        return randomDate.toISOString().split('T')[0];
+    }
+
+    getRandomTime(index) {
+        const hours = String((index * 2) % 24).padStart(2, '0');
+        const minutes = String((index * 3) % 60).padStart(2, '0');
+        return `${hours}:${minutes}`;
+    }
+
+    getRandomDateTime(index) {
+        const date = this.getRandomDate(index);
+        const time = this.getRandomTime(index);
+        return `${date}T${time}`;
+    }
+
+    getRandomColor(index) {
+        const colors = ['#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF', '#00FFFF', '#FFA500', '#800080', '#008000', '#FFC0CB'];
+        return colors[index % colors.length];
+    }
+
+    getRandomRange(index) {
+        return String(10 + (index * 5) % 90);
+    }
+
+    getRandomTextArea(index) {
+        const texts = [
+            'This is a sample text area content for testing purposes.',
+            'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+            'Sample comment or description text for form testing.',
+            'This is a longer text area content to test text wrapping and formatting.',
+            'Random text content generated for testing the form filling functionality.'
+        ];
+        return texts[index % texts.length];
     }
 
     showCsvImportModal() {
@@ -511,47 +748,6 @@ class FormDataSidebar {
         }
     }
 
-    saveContact() {
-        const contactAddressField = document.getElementById('contact-address');
-        const familyNameField = document.getElementById('family-name');
-        const firstNameField = document.getElementById('first-name');
-        const usageNameField = document.getElementById('usage-name');
-        const birthDateField = document.getElementById('birth-date');
-        const postalCodeField = document.getElementById('postal-code');
-        const taxIncomeField = document.getElementById('tax-income');
-        const taxSharesField = document.getElementById('tax-shares');
-        const categoryField = document.getElementById('category');
-        
-        const formData = {
-            address: contactAddressField ? contactAddressField.value : '',
-            familyName: familyNameField ? familyNameField.value : '',
-            firstName: firstNameField ? firstNameField.value : '',
-            usageName: usageNameField ? usageNameField.value : '',
-            birthDate: birthDateField ? birthDateField.value : '',
-            postalCode: postalCodeField ? postalCodeField.value : '',
-            taxIncome: taxIncomeField ? taxIncomeField.value : '',
-            taxShares: taxSharesField ? taxSharesField.value : '',
-            category: categoryField ? categoryField.value : ''
-        };
-
-        if (this.currentEditId) {
-            // Edit existing contact
-            const index = this.contacts.findIndex(c => c.id === this.currentEditId);
-            if (index !== -1) {
-                this.contacts[index] = { ...this.contacts[index], ...formData };
-            }
-        } else {
-            // Add new contact
-            this.contacts.push({
-                id: Date.now() + Math.random(),
-                ...formData
-            });
-        }
-
-        this.saveContacts();
-        this.renderContactList();
-        this.hideContactModal();
-    }
 
     deleteContact(id) {
         if (confirm('Are you sure you want to delete this contact?')) {
@@ -561,7 +757,7 @@ class FormDataSidebar {
         }
     }
 
-    fillFormWithContact(contactId) {
+    async fillFormWithContact(contactId) {
         const contact = this.contacts.find(c => c.id === contactId);
         if (!contact) {
             console.error('Contact not found with ID:', contactId);
@@ -576,76 +772,106 @@ class FormDataSidebar {
             dataKeys: contact.data ? Object.keys(contact.data) : 'no data object'
         });
 
-        // Send message to content script to fill the form
-        if (typeof chrome === 'undefined' || !chrome.tabs) {
-            console.error('❌ Chrome APIs not available');
-            NotificationSystem.show('Chrome extension APIs not available.', 'error');
-            return;
-        }
+        try {
+            const response = await this.sendMessageToContentScript({
+                action: 'fillForm',
+                data: contact
+            });
 
-        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-            if (chrome.runtime.lastError) {
-                console.error('❌ Error querying tabs:', chrome.runtime.lastError);
-                NotificationSystem.show('Error accessing browser tabs.', 'error');
-                return;
+            if (response && response.success) {
+                console.log(`✅ Form filled successfully: ${response.fieldsFilled} fields filled`);
+                if (response.fieldsFilled === 0) {
+                    NotificationSystem.show('No form fields were found to fill. Check the console for details.', 'warning');
+                } else {
+                    NotificationSystem.show(`Form filled successfully! ${response.fieldsFilled} fields were filled.`, 'success');
+                }
+            } else {
+                console.log('⚠️ Form filling response:', response);
+                NotificationSystem.show('Form filling completed, but some fields may not have been found.', 'warning');
             }
+        } catch (error) {
+            console.error('❌ Form filling error:', error);
+            NotificationSystem.show(error.message, 'error');
+        }
+    }
 
-            if (tabs && tabs[0]) {
-                console.log('📤 Sending message to tab:', tabs[0].id, tabs[0].url);
-                
-                // Try to send message with retry logic
-                const sendMessageWithRetry = (retryCount = 0) => {
-                    chrome.tabs.sendMessage(tabs[0].id, {
-                        action: 'fillForm',
-                        data: contact
-                    }, (response) => {
+    // Robust message sending with retry logic and automatic content script injection
+    async sendMessageToContentScript(message, maxRetries = 3) {
+        return new Promise((resolve, reject) => {
+            chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
+                if (chrome.runtime.lastError) {
+                    reject(new Error('Error querying tabs: ' + chrome.runtime.lastError.message));
+                    return;
+                }
+
+                if (!tabs || !tabs[0]) {
+                    reject(new Error('No active tab found'));
+                    return;
+                }
+
+                const tab = tabs[0];
+                console.log('📤 Sending message to tab:', tab.id, tab.url);
+
+                // Check if it's a restricted page
+                if (tab.url.startsWith('chrome://') || tab.url.startsWith('chrome-extension://') || tab.url.startsWith('moz-extension://')) {
+                    reject(new Error('Cannot access this page. Make sure you are on a regular webpage (not chrome:// or extension pages).'));
+                    return;
+                }
+
+                let retryCount = 0;
+                const sendMessage = async () => {
+                    chrome.tabs.sendMessage(tab.id, message, async (response) => {
                         if (chrome.runtime.lastError) {
                             const error = chrome.runtime.lastError;
                             console.error('❌ Error sending message:', error.message || error);
-                            console.error('❌ Full error details:', JSON.stringify(error, null, 2));
-                            
+
                             // If it's a connection error and we haven't retried too many times
-                            if (error.message && error.message.includes('Could not establish connection') && retryCount < 2) {
-                                console.log(`🔄 Retrying message send (attempt ${retryCount + 1}/3)...`);
-                                setTimeout(() => sendMessageWithRetry(retryCount + 1), 500);
+                            if (error.message && error.message.includes('Could not establish connection') && retryCount < maxRetries) {
+                                retryCount++;
+                                console.log(`🔄 Retrying message send (attempt ${retryCount}/${maxRetries})...`);
+                                
+                                // Try to inject content script on first retry
+                                if (retryCount === 1) {
+                                    try {
+                                        console.log('🔧 Attempting to inject content script...');
+                                        await chrome.scripting.executeScript({
+                                            target: { tabId: tab.id },
+                                            files: ['sidebar-content.js']
+                                        });
+                                        console.log('✅ Content script injected successfully');
+                                        
+                                        // Wait a bit for the script to initialize
+                                        await new Promise(resolve => setTimeout(resolve, 200));
+                                    } catch (injectionError) {
+                                        console.warn('⚠️ Content script injection failed:', injectionError);
+                                    }
+                                }
+                                
+                                setTimeout(sendMessage, 500 * retryCount); // Exponential backoff
                                 return;
                             }
-                            
-                            // Provide helpful error message for connection issues
-                            console.error('❌ Cannot establish connection to content script');
-                            if (tabs[0].url.startsWith('chrome://') || tabs[0].url.startsWith('chrome-extension://') || tabs[0].url.startsWith('moz-extension://')) {
-                                NotificationSystem.show('Cannot access this page. Make sure you are on a regular webpage (not chrome:// or extension pages).', 'error');
-                            } else {
-                                NotificationSystem.show('Content script not loaded. Try refreshing the page and try again.', 'error');
-                            }
-                        } else if (response && response.success) {
-                            console.log(`✅ Form filled successfully: ${response.fieldsFilled} fields filled`);
-                            if (response.fieldsFilled === 0) {
-                                NotificationSystem.show('No form fields were found to fill. Check the console for details.', 'warning');
-                            } else {
-                                NotificationSystem.show(`Form filled successfully! ${response.fieldsFilled} fields were filled.`, 'success');
-                            }
+
+                            // Final failure
+                            reject(new Error('Content script not loaded. Try refreshing the page and try again.'));
                         } else {
-                            console.log('⚠️ Form filling response:', response);
-                            NotificationSystem.show('Form filling completed, but some fields may not have been found.', 'warning');
+                            resolve(response);
                         }
                     });
                 };
-                
-                sendMessageWithRetry();
-            } else {
-                console.error('❌ No active tab found');
-                NotificationSystem.show('No active tab found.', 'error');
-            }
+
+                sendMessage();
+            });
         });
     }
 
     filterContacts(searchTerm) {
-        const filtered = this.contacts.filter(contact => 
-            contact.address.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            contact.familyName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            contact.firstName.toLowerCase().includes(searchTerm.toLowerCase())
-        );
+        const filtered = this.contacts.filter(contact => {
+            // Search through all contact data fields
+            const searchLower = searchTerm.toLowerCase();
+            return Object.values(contact.data).some(value => 
+                String(value).toLowerCase().includes(searchLower)
+            );
+        });
         this.renderContactList(filtered);
     }
 
@@ -744,7 +970,7 @@ class FormDataSidebar {
                 const preview = previewFields.slice(0, 4).join('<br>');
                 
                 return `
-                    <div class="contact-item clickable" data-contact-id="${contact.id}">
+                <div class="contact-item clickable" data-contact-id="${contact.id}">
                         <div class="contact-header">
                             <div class="contact-name">${displayName}</div>
                             <div class="contact-actions">
@@ -757,7 +983,7 @@ class FormDataSidebar {
                             </div>
                         </div>
                         <div class="contact-preview">${preview}</div>
-                    </div>
+                </div>
                 `;
             }).join('');
         }
@@ -836,6 +1062,23 @@ class FormDataSidebar {
     hideContactDetailsModal() {
         const modal = document.getElementById('contact-details-modal');
         modal.classList.remove('show');
+    }
+
+    cleanupContacts() {
+        if (this.contacts.length === 0) {
+            return;
+        }
+
+        const contactCount = this.contacts.length;
+        this.contacts = [];
+        this.saveContacts();
+        this.renderContactList();
+        
+        // Clear search input if it has text
+        const searchInput = document.getElementById('search-input');
+        if (searchInput.value) {
+            searchInput.value = '';
+        }
     }
 }
 

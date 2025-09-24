@@ -5,6 +5,42 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.3] - 2024-12-19
+
+### Added
+- **Smart CSV Generation**: New + button generates CSV templates from any webpage form
+- **Random Contact Generation**: New 🎲 button creates random test contacts instantly
+- **Intelligent Form Analysis**: Automatically detects form fields, types, and options
+- **Comprehensive Test Data**: Generates realistic random data for all field types
+- **Option Coverage**: Ensures all select/radio/checkbox options are tested
+- **Professional UI Design**: Clean, business-ready interface with solid colors
+- **Enhanced Contact Cards**: Dynamic content display with eye icon for details
+- **Contact Details Modal**: Full contact information popup with proper spacing
+- **Top Alert System**: Compact notification management with close-all functionality
+
+### Fixed
+- **CSV Import Validation**: Removed strict column requirements for flexible import
+- **Form Field Detection**: Improved checkbox, radio, and dropdown handling
+- **Multi-select Clearing**: Fixed multi-select dropdowns to clear previous selections
+- **Chrome Extension Messaging**: Enhanced error handling and retry logic
+- **Content Security Policy**: Fixed CSP violations with proper event delegation
+- **Manifest V3 Compatibility**: Updated deprecated APIs and corrected paths
+
+### Improved
+- **Form Filling Accuracy**: Better field matching and value recognition
+- **CSV Parser Robustness**: Handles malformed rows and quoted fields gracefully
+- **Error Handling**: Comprehensive Chrome API availability checks
+- **User Experience**: Professional notifications and feedback
+- **Code Quality**: Removed unused functions and cleaned up HTML structure
+- **Debug Logging**: Detailed console output for troubleshooting
+
+### Technical Details
+- **Field Analysis**: Smart detection of field names, labels, and options
+- **Random Data Generation**: Context-aware data based on field names and types
+- **CSV Safety**: Proper escaping for commas, quotes, and newlines
+- **Contact Management**: Seamless integration with existing contact system
+- **Professional Styling**: Business-appropriate color scheme and interactions
+
 ## [Unreleased]
 
 ### Planned Features

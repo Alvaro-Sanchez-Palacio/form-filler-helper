@@ -1,5 +1,334 @@
 // Content script for LS FR Helper Extension
 
+// Analyze form fields and generate CSV data
+function analyzeFormFields() {
+    const formFields = [];
+    const allInputs = document.querySelectorAll('input, select, textarea');
+    
+    allInputs.forEach(field => {
+        if (field.type === 'hidden' || field.disabled) return;
+        
+        // Skip button-type inputs - they shouldn't be filled
+        if (field.type === 'reset' || field.type === 'submit' || field.type === 'button') return;
+        
+        const fieldInfo = {
+            name: field.name || field.id || '',
+            type: field.type || field.tagName.toLowerCase(),
+            label: getFieldLabel(field),
+            options: []
+        };
+        
+        // Get options for select elements
+        if (field.tagName === 'SELECT') {
+            const options = field.querySelectorAll('option');
+            options.forEach(option => {
+                if (option.value && option.value.trim() !== '') {
+                    fieldInfo.options.push({
+                        value: option.value,
+                        text: option.textContent.trim()
+                    });
+                }
+            });
+        }
+        
+        // Get options for radio/checkbox groups
+        if (field.type === 'radio' || field.type === 'checkbox') {
+            const groupName = field.name;
+            if (groupName) {
+                const groupFields = document.querySelectorAll(`input[name="${groupName}"]`);
+                groupFields.forEach(groupField => {
+                    if (groupField.value && groupField.value.trim() !== '') {
+                        fieldInfo.options.push({
+                            value: groupField.value,
+                            text: getFieldLabel(groupField) || groupField.value
+                        });
+                    }
+                });
+            }
+        }
+        
+        // Only add fields that have a name or id
+        if (fieldInfo.name) {
+            formFields.push(fieldInfo);
+        }
+    });
+    
+    return formFields;
+}
+
+// Get field label from various sources
+function getFieldLabel(field) {
+    // Try to find associated label
+    if (field.id) {
+        const label = document.querySelector(`label[for="${field.id}"]`);
+        if (label) return label.textContent.trim();
+    }
+    
+    // Try to find parent label
+    const parentLabel = field.closest('label');
+    if (parentLabel) {
+        const labelText = parentLabel.textContent.trim();
+        if (labelText !== field.value) return labelText;
+    }
+    
+    // Try to find nearby text
+    const parent = field.parentElement;
+    if (parent) {
+        const textNodes = Array.from(parent.childNodes)
+            .filter(node => node.nodeType === Node.TEXT_NODE)
+            .map(node => node.textContent.trim())
+            .filter(text => text.length > 0);
+        
+        if (textNodes.length > 0) {
+            return textNodes[0];
+        }
+    }
+    
+    // Try placeholder
+    if (field.placeholder) {
+        return field.placeholder;
+    }
+    
+    return '';
+}
+
+// Generate CSV content from form fields with random test data
+function generateCSVFromFormFields(formFields) {
+    if (formFields.length === 0) {
+        return 'No form fields found';
+    }
+    
+    // Generate headers
+    const headers = formFields.map(field => field.name || field.label || 'field');
+    const csvRows = [headers.join(',')];
+    
+    // Calculate number of test rows needed to cover all options
+    const maxOptions = Math.max(...formFields.map(field => field.options.length || 1));
+    const testRows = Math.max(maxOptions, 10); // At least 10 rows, or enough to cover all options
+    
+    // Generate test data rows
+    for (let rowIndex = 0; rowIndex < testRows; rowIndex++) {
+        const rowData = [];
+        
+        formFields.forEach(field => {
+            let value = '';
+            
+            if (field.options.length > 0) {
+                // For fields with options, cycle through them
+                const optionIndex = rowIndex % field.options.length;
+                value = field.options[optionIndex].value;
+            } else {
+                // For fields without options, generate random values
+                value = getRandomValue(field.type, field.name, rowIndex);
+            }
+            
+            rowData.push(escapeCSVValue(value));
+        });
+        
+        csvRows.push(rowData.join(','));
+    }
+    
+    return csvRows.join('\n');
+}
+
+// Escape CSV values to handle commas, quotes, and newlines
+function escapeCSVValue(value) {
+    if (value === null || value === undefined) {
+        return '';
+    }
+    
+    const stringValue = String(value);
+    
+    // If the value contains comma, quote, or newline, wrap it in quotes and escape quotes
+    if (stringValue.includes(',') || stringValue.includes('"') || stringValue.includes('\n')) {
+        return '"' + stringValue.replace(/"/g, '""') + '"';
+    }
+    
+    return stringValue;
+}
+
+// Get random value based on field type and name
+function getRandomValue(fieldType, fieldName, rowIndex) {
+    const lowerName = (fieldName || '').toLowerCase();
+    
+    // Common name patterns
+    if (lowerName.includes('first') || lowerName.includes('given')) {
+        return getRandomFirstName(rowIndex);
+    }
+    if (lowerName.includes('last') || lowerName.includes('family') || lowerName.includes('surname')) {
+        return getRandomLastName(rowIndex);
+    }
+    if (lowerName.includes('email') || lowerName.includes('mail')) {
+        return getRandomEmail(rowIndex);
+    }
+    if (lowerName.includes('phone') || lowerName.includes('tel') || lowerName.includes('mobile')) {
+        return getRandomPhone(rowIndex);
+    }
+    if (lowerName.includes('address') || lowerName.includes('street')) {
+        return getRandomAddress(rowIndex);
+    }
+    if (lowerName.includes('city')) {
+        return getRandomCity(rowIndex);
+    }
+    if (lowerName.includes('zip') || lowerName.includes('postal')) {
+        return getRandomZipCode(rowIndex);
+    }
+    if (lowerName.includes('company') || lowerName.includes('organization')) {
+        return getRandomCompany(rowIndex);
+    }
+    if (lowerName.includes('job') || lowerName.includes('title') || lowerName.includes('position')) {
+        return getRandomJobTitle(rowIndex);
+    }
+    
+    // Field type based generation
+    switch (fieldType) {
+        case 'text':
+        case 'search':
+            return getRandomText(rowIndex);
+        case 'email':
+            return getRandomEmail(rowIndex);
+        case 'password':
+            return getRandomPassword(rowIndex);
+        case 'tel':
+            return getRandomPhone(rowIndex);
+        case 'url':
+            return getRandomUrl(rowIndex);
+        case 'number':
+            return getRandomNumber(rowIndex);
+        case 'date':
+            return getRandomDate(rowIndex);
+        case 'time':
+            return getRandomTime(rowIndex);
+        case 'datetime-local':
+            return getRandomDateTime(rowIndex);
+        case 'color':
+            return getRandomColor(rowIndex);
+        case 'range':
+            return getRandomRange(rowIndex);
+        case 'textarea':
+            return getRandomTextArea(rowIndex);
+        default:
+            return getRandomText(rowIndex);
+    }
+}
+
+// Random data generators
+function getRandomFirstName(index) {
+    const names = ['John', 'Jane', 'Michael', 'Sarah', 'David', 'Emily', 'James', 'Jessica', 'Robert', 'Ashley', 'William', 'Amanda', 'Richard', 'Jennifer', 'Charles', 'Lisa', 'Joseph', 'Nancy', 'Thomas', 'Karen'];
+    return names[index % names.length];
+}
+
+function getRandomLastName(index) {
+    const names = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson', 'Martin'];
+    return names[index % names.length];
+}
+
+function getRandomEmail(index) {
+    const domains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'company.com', 'example.org'];
+    const firstNames = ['john', 'jane', 'mike', 'sarah', 'david', 'emily', 'james', 'jessica', 'bob', 'alice'];
+    const firstName = firstNames[index % firstNames.length];
+    const domain = domains[index % domains.length];
+    return `${firstName}${index + 1}@${domain}`;
+}
+
+function getRandomPhone(index) {
+    const areaCodes = ['555', '123', '456', '789', '321', '654', '987', '147', '258', '369'];
+    const areaCode = areaCodes[index % areaCodes.length];
+    const number = String(1000000 + (index * 12345)).slice(1);
+    return `+1-${areaCode}-${number.slice(0, 3)}-${number.slice(3)}`;
+}
+
+function getRandomAddress(index) {
+    const streets = ['Main St', 'Oak Ave', 'Pine Rd', 'Elm St', 'Cedar Ln', 'Maple Dr', 'First St', 'Second Ave', 'Park Rd', 'Garden St'];
+    const street = streets[index % streets.length];
+    const number = 100 + (index * 7);
+    return `${number} ${street}`;
+}
+
+function getRandomCity(index) {
+    const cities = ['New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix', 'Philadelphia', 'San Antonio', 'San Diego', 'Dallas', 'San Jose', 'Austin', 'Jacksonville', 'Fort Worth', 'Columbus', 'Charlotte', 'San Francisco', 'Indianapolis', 'Seattle', 'Denver', 'Washington'];
+    return cities[index % cities.length];
+}
+
+function getRandomZipCode(index) {
+    return String(10000 + (index * 123)).slice(0, 5);
+}
+
+function getRandomCompany(index) {
+    const companies = ['Acme Corp', 'Tech Solutions', 'Global Industries', 'Innovation Inc', 'Future Systems', 'Digital Works', 'Creative Labs', 'Smart Solutions', 'NextGen Corp', 'Advanced Tech', 'Modern Systems', 'Elite Services', 'Prime Solutions', 'Ultimate Corp', 'Super Systems'];
+    return companies[index % companies.length];
+}
+
+function getRandomJobTitle(index) {
+    const titles = ['Software Engineer', 'Marketing Manager', 'Sales Representative', 'Project Manager', 'Data Analyst', 'UX Designer', 'Product Manager', 'Business Analyst', 'Operations Manager', 'HR Specialist', 'Financial Analyst', 'Customer Success', 'DevOps Engineer', 'Quality Assurance', 'Content Writer'];
+    return titles[index % titles.length];
+}
+
+function getRandomText(index) {
+    const texts = ['Sample Text', 'Test Data', 'Random Content', 'Example Value', 'Demo Text', 'Sample Input', 'Test Value', 'Example Data', 'Random Text', 'Sample Content'];
+    return texts[index % texts.length];
+}
+
+function getRandomPassword(index) {
+    const passwords = ['password123', 'testpass456', 'demo789', 'sample123', 'test456', 'demo789', 'pass123', 'test789', 'demo456', 'sample789'];
+    return passwords[index % passwords.length];
+}
+
+function getRandomUrl(index) {
+    const domains = ['example.com', 'test.org', 'demo.net', 'sample.io', 'example.org', 'test.com', 'demo.org', 'sample.net', 'example.io', 'test.net'];
+    const domain = domains[index % domains.length];
+    return `https://www.${domain}/page${index + 1}`;
+}
+
+function getRandomNumber(index) {
+    return String(100 + (index * 23));
+}
+
+function getRandomDate(index) {
+    const startDate = new Date(1990, 0, 1);
+    const endDate = new Date(2005, 11, 31);
+    const randomTime = startDate.getTime() + (index * 1000000000) % (endDate.getTime() - startDate.getTime());
+    const randomDate = new Date(randomTime);
+    return randomDate.toISOString().split('T')[0];
+}
+
+function getRandomTime(index) {
+    const hours = String((index * 2) % 24).padStart(2, '0');
+    const minutes = String((index * 3) % 60).padStart(2, '0');
+    return `${hours}:${minutes}`;
+}
+
+function getRandomDateTime(index) {
+    const date = getRandomDate(index);
+    const time = getRandomTime(index);
+    return `${date}T${time}`;
+}
+
+function getRandomColor(index) {
+    const colors = ['#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF', '#00FFFF', '#FFA500', '#800080', '#008000', '#FFC0CB'];
+    return colors[index % colors.length];
+}
+
+function getRandomRange(index) {
+    return String(10 + (index * 5) % 90);
+}
+
+function getRandomTextArea(index) {
+    const texts = [
+        'This is a sample text area content for testing purposes.',
+        'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+        'Sample comment or description text for form testing.',
+        'This is a longer text area content to test text wrapping and formatting.',
+        'Random text content generated for testing the form filling functionality.'
+    ];
+    return texts[index % texts.length];
+}
+
+// Get sample value based on field type (kept for backward compatibility)
+function getSampleValue(fieldType) {
+    return getRandomValue(fieldType, '', 0);
+}
+
 // Generate dynamic field mappings from CSV data
 function generateDynamicFieldMappings(formData) {
     const fieldMappings = {};
@@ -324,9 +653,30 @@ function matchFormValue(field, value, isRadioGroup) {
 // Listen for messages from the sidebar
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     switch (request.action) {
+    case 'ping':
+        // Respond to ping to confirm content script is loaded
+        sendResponse({ success: true, message: 'Content script ready' });
+        break;
     case 'fillForm':
         const result = fillFormWithData(request.data);
         sendResponse(result);
+        break;
+    case 'generateCSV':
+        try {
+            const formFields = analyzeFormFields();
+            const csvContent = generateCSVFromFormFields(formFields);
+            sendResponse({ 
+                success: true, 
+                csvContent: csvContent,
+                fieldCount: formFields.length,
+                fields: formFields
+            });
+        } catch (error) {
+            sendResponse({ 
+                success: false, 
+                error: error.message 
+            });
+        }
         break;
     default:
         sendResponse({ error: 'Unknown action' });
@@ -509,6 +859,9 @@ function fillFormWithData(formData) {
                     if (field.type === 'file') {
                         // Skip file inputs - they can't be set programmatically for security reasons
                         console.log(`⚠️ Skipping file input: ${fieldType} (cannot be set programmatically)`);
+                    } else if (field.type === 'reset' || field.type === 'submit' || field.type === 'button') {
+                        // Skip button-type inputs - they shouldn't have their values changed
+                        console.log(`⚠️ Skipping ${field.type} input: ${fieldType} (button type should not be modified)`);
                     } else {
                         field.value = value;
                         field.dispatchEvent(new Event('input', { bubbles: true }));

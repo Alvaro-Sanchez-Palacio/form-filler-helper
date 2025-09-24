@@ -47,6 +47,64 @@ if (typeof chrome.runtime !== 'undefined' && chrome.runtime.onInstalled) {
 
 // Note: No need to clean up sidebar state since we don't track it anymore
 
+// Function to ensure content script is injected
+async function ensureContentScriptInjected(tabId) {
+    try {
+        // First, get the tab to check its URL
+        const tab = await chrome.tabs.get(tabId);
+        
+        // Check if it's a restricted URL where we can't inject scripts
+        if (tab.url.startsWith('chrome://') || 
+            tab.url.startsWith('chrome-extension://') || 
+            tab.url.startsWith('moz-extension://') ||
+            tab.url.startsWith('edge://') ||
+            tab.url.startsWith('about:')) {
+            console.log('Cannot inject content script into restricted URL:', tab.url);
+            return false;
+        }
+        
+        // Check if content script is already injected by trying to ping it
+        const response = await chrome.tabs.sendMessage(tabId, { action: 'ping' });
+        console.log('Content script already injected, ping response:', response);
+        return true;
+    } catch (error) {
+        console.log('Content script not found, attempting injection...');
+        
+        try {
+            // Get tab info again to double-check URL
+            const tab = await chrome.tabs.get(tabId);
+            
+            // Final check for restricted URLs
+            if (tab.url.startsWith('chrome://') || 
+                tab.url.startsWith('chrome-extension://') || 
+                tab.url.startsWith('moz-extension://') ||
+                tab.url.startsWith('edge://') ||
+                tab.url.startsWith('about:')) {
+                console.log('Cannot inject content script into restricted URL:', tab.url);
+                return false;
+            }
+            
+            // Inject content script
+            await chrome.scripting.executeScript({
+                target: { tabId: tabId },
+                files: ['sidebar-content.js']
+            });
+            console.log('Content script injected successfully');
+            
+            // Wait a bit for the script to initialize
+            await new Promise(resolve => setTimeout(resolve, 100));
+            
+            // Verify injection by pinging again
+            const response = await chrome.tabs.sendMessage(tabId, { action: 'ping' });
+            console.log('Content script injection verified, ping response:', response);
+            return true;
+        } catch (injectionError) {
+            console.error('Failed to inject content script:', injectionError);
+            return false;
+        }
+    }
+}
+
 // Handle extension icon click - always open sidebar
 chrome.action.onClicked.addListener(async (tab) => {
     console.log('=== EXTENSION ICON CLICKED ===');
@@ -69,9 +127,21 @@ chrome.action.onClicked.addListener(async (tab) => {
             return;
         }
         
-        // Always try to open the sidebar
+        // Open the sidebar FIRST (while we still have the user gesture)
         await chrome.sidePanel.open({ tabId });
         console.log('Successfully opened sidebar for tab:', tabId);
+        
+        // Then ensure content script is injected (this can be async)
+        // The sidebar's fallback mechanism will handle cases where it's not ready
+        ensureContentScriptInjected(tabId).then(contentScriptReady => {
+            if (!contentScriptReady) {
+                console.warn('Content script injection failed for tab:', tabId);
+            } else {
+                console.log('Content script ready for tab:', tabId);
+            }
+        }).catch(error => {
+            console.warn('Content script injection error (non-critical):', error);
+        });
         
     } catch (error) {
         console.error('Error opening sidebar:', error);
@@ -162,8 +232,20 @@ if (typeof chrome.contextMenus !== 'undefined' && chrome.contextMenus.onClicked)
             console.log('Opening sidebar from context menu for tab:', tabId);
                 
             if (chrome.sidePanel && chrome.sidePanel.open) {
+                // Open sidebar FIRST (while we still have the user gesture)
                 chrome.sidePanel.open({ tabId });
                 console.log('Successfully opened sidebar from context menu');
+                
+                // Then ensure content script is injected (this can be async)
+                ensureContentScriptInjected(tabId).then(contentScriptReady => {
+                    if (!contentScriptReady) {
+                        console.warn('Content script injection failed for tab:', tabId);
+                    } else {
+                        console.log('Content script ready for tab:', tabId);
+                    }
+                }).catch(error => {
+                    console.warn('Content script injection error (non-critical):', error);
+                });
             } else {
                 console.error('chrome.sidePanel.open not available');
             }
@@ -187,8 +269,20 @@ if (typeof chrome.commands !== 'undefined' && chrome.commands.onCommand) {
                         // Always try to open the sidebar
                         console.log('Opening sidebar from keyboard shortcut for tab:', tabId);
                         if (chrome.sidePanel && chrome.sidePanel.open) {
+                            // Open sidebar FIRST (while we still have the user gesture)
                             chrome.sidePanel.open({ tabId });
                             console.log('Successfully opened sidebar from keyboard shortcut');
+                            
+                            // Then ensure content script is injected (this can be async)
+                            ensureContentScriptInjected(tabId).then(contentScriptReady => {
+                                if (!contentScriptReady) {
+                                    console.warn('Content script injection failed for tab:', tabId);
+                                } else {
+                                    console.log('Content script ready for tab:', tabId);
+                                }
+                            }).catch(error => {
+                                console.warn('Content script injection error (non-critical):', error);
+                            });
                         } else {
                             console.error('chrome.sidePanel.open not available');
                         }

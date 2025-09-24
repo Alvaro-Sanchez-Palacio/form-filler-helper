@@ -2,16 +2,20 @@
 
 A Chrome extension that provides automated form filling functionality to help users quickly populate web forms with their stored personal and contact information.
 
-**Version 0.0.2** - Enhanced Form Filling
+**Version 0.0.3** - Smart CSV Generation & Random Testing
 
 ## Features
 
+- **Smart CSV Generation**: Generate CSV templates from any webpage form with the + button
+- **Random Contact Generation**: Create instant test contacts with the 🎲 button
 - **Automated Form Filling**: Fill forms across any website with a single click
+- **Intelligent Form Analysis**: Automatically detects form fields, types, and all options
+- **Comprehensive Test Data**: Generates realistic random data for all field types
 - **CSV Import/Export**: Import contact data from CSV files or export existing data
-- **Sidebar Interface**: Clean, accessible sidebar for managing contacts
-- **Smart Field Detection**: Automatically detects form fields using multiple strategies
-- **Radio Button Support**: Properly handles radio button groups
-- **Notification System**: User-friendly notifications for all actions
+- **Professional UI**: Clean, business-ready interface with solid colors
+- **Enhanced Contact Cards**: Dynamic content display with eye icon for full details
+- **Smart Field Detection**: Advanced field matching for checkboxes, radios, and dropdowns
+- **Notification Management**: Professional notification system with close-all functionality
 
 ## Installation
 
@@ -46,10 +50,31 @@ A Chrome extension that provides automated form filling functionality to help us
 
 ## Usage
 
+### Quick Start
 1. **Open the Extension**: Click the extension icon in your browser toolbar
-2. **Import Data**: Use the "Import CSV" button to load your contact data
-3. **Fill Forms**: Navigate to any website with forms and click "Fill Form" next to a contact
-4. **Manage Contacts**: Add, edit, or delete contacts using the sidebar interface
+2. **Generate Test Data**: 
+   - Click **+** to generate CSV template from current form
+   - Click **🎲** to create random test contacts instantly
+3. **Fill Forms**: Click any contact to automatically fill the form
+4. **Import/Export**: Use **📁** to import CSV or **💾** to export data
+
+### Smart CSV Generation
+- **+ Button**: Analyzes any webpage form and generates a CSV template
+- **Automatic Detection**: Finds all form fields, types, and available options
+- **Realistic Data**: Creates sample data appropriate for each field type
+- **Complete Coverage**: Ensures all select/radio/checkbox options are tested
+
+### Random Contact Generation
+- **🎲 Button**: Creates random test contacts directly in the sidebar
+- **Instant Population**: No file download required - contacts appear immediately
+- **Smart Data**: Context-aware random data based on field names and types
+- **Ready to Use**: Generated contacts can immediately fill forms
+
+### Traditional Workflow
+1. **Import Data**: Use the "Import CSV" button to load your contact data
+2. **Fill Forms**: Navigate to any website with forms and click on a contact
+3. **View Details**: Click the eye icon (👁️) to see full contact information
+4. **Manage Contacts**: Export data or generate new test contacts as needed
 
 ## CSV Format
 
@@ -133,6 +158,17 @@ If you encounter any issues or have questions:
 3. Include browser version, extension version, and steps to reproduce
 
 ## Changelog
+
+### Version 0.0.3 (Smart CSV Generation & Random Testing)
+- **Smart CSV Generation**: New + button generates CSV templates from any webpage form
+- **Random Contact Generation**: New 🎲 button creates random test contacts instantly
+- **Intelligent Form Analysis**: Automatically detects form fields, types, and all options
+- **Comprehensive Test Data**: Generates realistic random data for all field types
+- **Professional UI Design**: Clean, business-ready interface with solid colors
+- **Enhanced Contact Cards**: Dynamic content display with eye icon for details
+- **Top Alert System**: Compact notification management with close-all functionality
+- **Improved Form Filling**: Better field matching and multi-select clearing
+- **Code Cleanup**: Removed unused functions and cleaned up HTML structure
 
 ### Version 0.0.2 (Enhanced Form Filling)
 - **Flexible CSV Import**: Removed required column validation - accepts any CSV headers
