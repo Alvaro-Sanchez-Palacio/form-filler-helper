@@ -145,14 +145,14 @@ body {
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
-/* Email List */
-.email-list {
+/* Contact List */
+.contact-list {
     flex: 1;
     overflow-y: auto;
     padding: var(--space-sm);
 }
 
-.email-item {
+.contact-item {
     padding: var(--space-md);
     margin-bottom: var(--space-sm);
     background: white;
@@ -161,39 +161,43 @@ body {
     cursor: pointer;
     transition: all 0.2s ease;
     box-shadow: var(--shadow-sm);
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
-.email-item:hover {
+.contact-item:hover {
     border-color: var(--primary-color);
     box-shadow: var(--shadow-md);
     transform: translateY(-1px);
 }
 
-.email-item.clickable {
+.contact-item.clickable {
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
-.email-item.clickable:hover {
+.contact-item.clickable:hover {
     background: linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%);
     border-color: var(--primary-color);
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
     transform: translateY(-2px);
 }
 
-.email-address {
+.contact-name {
     font-weight: 600;
     color: var(--gray-800);
     margin-bottom: var(--space-xs);
+    font-size: 0.95rem;
 }
 
-.email-name {
+.contact-address {
     color: var(--gray-600);
     font-size: 0.875rem;
     margin-bottom: var(--space-xs);
+    word-break: break-all;
 }
 
-.email-category {
+.contact-category {
     display: inline-block;
     padding: 2px 8px;
     background: var(--gray-100);
@@ -211,7 +215,7 @@ body {
     text-align: center;
 }
 
-#email-count {
+#contact-count {
     font-size: 0.875rem;
     color: var(--gray-600);
     margin: 0;
@@ -284,7 +288,7 @@ body {
 }
 
 /* Form Styles */
-#email-form {
+#contact-form {
     padding: var(--space-lg);
 }
 
@@ -599,7 +603,7 @@ summary {
         padding: var(--space-md);
     }
     
-    #email-form {
+    #contact-form {
         padding: var(--space-md);
     }
     

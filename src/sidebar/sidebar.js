@@ -46,24 +46,24 @@ class NotificationSystem {
     }
 }
 
-// Email Sidebar JavaScript
-class EmailSidebar {
+// Form Data Sidebar JavaScript
+class FormDataSidebar {
     constructor() {
-        this.emails = [];
+        this.contacts = [];
         this.currentEditId = null;
         this.init();
     }
 
     init() {
-        this.loadEmails();
+        this.loadContacts();
         this.setupEventListeners();
-        this.renderEmailList();
+        this.renderContactList();
     }
 
     setupEventListeners() {
-        // Add email button
-        document.getElementById('add-email-btn').addEventListener('click', () => {
-            this.showEmailModal();
+        // Add contact button
+        document.getElementById('add-contact-btn').addEventListener('click', () => {
+            this.showContactModal();
         });
 
         // Import CSV button
@@ -78,26 +78,26 @@ class EmailSidebar {
 
         // Search input
         document.getElementById('search-input').addEventListener('input', (e) => {
-            this.filterEmails(e.target.value);
+            this.filterContacts(e.target.value);
         });
 
         // Modal close buttons
         document.getElementById('close-modal').addEventListener('click', () => {
-            this.hideEmailModal();
+            this.hideContactModal();
         });
 
         document.getElementById('close-csv-modal').addEventListener('click', () => {
             this.hideCsvImportModal();
         });
 
-        document.getElementById('cancel-email').addEventListener('click', () => {
-            this.hideEmailModal();
+        document.getElementById('cancel-contact').addEventListener('click', () => {
+            this.hideContactModal();
         });
 
-        // Email form submission
-        document.getElementById('email-form').addEventListener('submit', (e) => {
+        // Contact form submission
+        document.getElementById('contact-form').addEventListener('submit', (e) => {
             e.preventDefault();
-            this.saveEmail();
+            this.saveContact();
         });
 
         // CSV file handling
@@ -111,17 +111,17 @@ class EmailSidebar {
         // Close modals when clicking outside
         document.addEventListener('click', (e) => {
             if (e.target.classList.contains('modal')) {
-                this.hideEmailModal();
+                this.hideContactModal();
                 this.hideCsvImportModal();
             }
         });
 
-        // Handle email item clicks using event delegation
-        document.getElementById('email-list').addEventListener('click', (e) => {
-            const emailItem = e.target.closest('.email-item.clickable');
-            if (emailItem) {
-                const emailId = parseFloat(emailItem.dataset.emailId);
-                this.fillFormWithEmail(emailId);
+        // Handle contact item clicks using event delegation
+        document.getElementById('contact-list').addEventListener('click', (e) => {
+            const contactItem = e.target.closest('.contact-item.clickable');
+            if (contactItem) {
+                const contactId = parseFloat(contactItem.dataset.contactId);
+                this.fillFormWithContact(contactId);
             }
         });
     }
@@ -243,7 +243,7 @@ class EmailSidebar {
                     }
 
                     // Check for duplicates if skipDuplicates is enabled
-                    if (skipDuplicates && this.emails.some(e => e.address === emailData.email)) {
+                    if (skipDuplicates && this.contacts.some(c => c.address === emailData.email)) {
                         continue;
                     }
 
@@ -273,7 +273,7 @@ class EmailSidebar {
                         batteryValue: emailData['battery-value'] || '',
                         invoiceDate: emailData['invoice-date'] || '',
                         orderDocument: emailData['order-document'] || '',
-                        category: 'vehicle' // Default category for this data
+                        category: 'personal' // Default category for this data
                     });
                 } catch (error) {
                     errors.push(`Row ${i + 1}: ${error.message}`);
@@ -285,17 +285,17 @@ class EmailSidebar {
             }
 
             if (replaceExisting) {
-                this.emails = newEmails;
+                this.contacts = newEmails;
             } else {
-                this.emails = [...this.emails, ...newEmails];
+                this.contacts = [...this.contacts, ...newEmails];
             }
 
-            await this.saveEmails();
-            this.renderEmailList();
+            await this.saveContacts();
+            this.renderContactList();
             this.hideCsvImportModal();
 
             // Show success notification
-            const message = `Successfully imported ${newEmails.length} emails${errors.length > 0 ? ` (${errors.length} errors)` : ''}`;
+            const message = `Successfully imported ${newEmails.length} contacts${errors.length > 0 ? ` (${errors.length} errors)` : ''}`;
             NotificationSystem.show(message, 'success');
 
         } catch (error) {
@@ -305,8 +305,8 @@ class EmailSidebar {
     }
 
     exportToCsv() {
-        if (this.emails.length === 0) {
-            NotificationSystem.show('No emails to export.', 'warning');
+        if (this.contacts.length === 0) {
+            NotificationSystem.show('No contacts to export.', 'warning');
             return;
         }
 
@@ -319,31 +319,31 @@ class EmailSidebar {
         ];
         const csvContent = [
             headers.join(','),
-            ...this.emails.map(email => [
-                email.address,
-                email.individualType || '',
-                email.title || '',
-                email.familyName,
-                email.firstName,
-                email.domicile || '',
-                email.postalCode || '',
-                email.taxIncome || '',
-                email.usageName || '',
-                email.birthDate || '',
-                email.taxShares || '',
-                email.vehicleType || '',
-                email.nationalType || '',
-                email.vehicleCategory || '',
-                email.make || '',
-                email.model || '',
-                email.energyType || '',
-                email.acquisitionType || '',
-                email.acquisitionCost || '',
-                email.orderNumber || '',
-                email.orderDate || '',
-                email.batteryValue || '',
-                email.invoiceDate || '',
-                email.orderDocument || ''
+            ...this.contacts.map(contact => [
+                contact.address,
+                contact.individualType || '',
+                contact.title || '',
+                contact.familyName,
+                contact.firstName,
+                contact.domicile || '',
+                contact.postalCode || '',
+                contact.taxIncome || '',
+                contact.usageName || '',
+                contact.birthDate || '',
+                contact.taxShares || '',
+                contact.vehicleType || '',
+                contact.nationalType || '',
+                contact.vehicleCategory || '',
+                contact.make || '',
+                contact.model || '',
+                contact.energyType || '',
+                contact.acquisitionType || '',
+                contact.acquisitionCost || '',
+                contact.orderNumber || '',
+                contact.orderDate || '',
+                contact.batteryValue || '',
+                contact.invoiceDate || '',
+                contact.orderDocument || ''
             ].join(','))
         ].join('\n');
 
@@ -351,21 +351,21 @@ class EmailSidebar {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `emails-export-${new Date().toISOString().split('T')[0]}.csv`;
+        a.download = `contacts-export-${new Date().toISOString().split('T')[0]}.csv`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
     }
 
-    showEmailModal(email = null) {
-        this.currentEditId = email ? email.id : null;
-        const modal = document.getElementById('email-modal');
+    showContactModal(contact = null) {
+        this.currentEditId = contact ? contact.id : null;
+        const modal = document.getElementById('contact-modal');
         const title = document.getElementById('modal-title');
         
-        if (email) {
-            title.textContent = 'Edit Email';
-            const emailAddressField = document.getElementById('email-address');
+        if (contact) {
+            title.textContent = 'Edit Contact';
+            const contactAddressField = document.getElementById('contact-address');
             const familyNameField = document.getElementById('family-name');
             const firstNameField = document.getElementById('first-name');
             const usageNameField = document.getElementById('usage-name');
@@ -375,28 +375,28 @@ class EmailSidebar {
             const taxSharesField = document.getElementById('tax-shares');
             const categoryField = document.getElementById('category');
             
-            if (emailAddressField) emailAddressField.value = email.address;
-            if (familyNameField) familyNameField.value = email.familyName;
-            if (firstNameField) firstNameField.value = email.firstName;
-            if (usageNameField) usageNameField.value = email.usageName;
-            if (birthDateField) birthDateField.value = email.birthDate;
-            if (postalCodeField) postalCodeField.value = email.postalCode;
-            if (taxIncomeField) taxIncomeField.value = email.taxIncome;
-            if (taxSharesField) taxSharesField.value = email.taxShares;
-            if (categoryField) categoryField.value = email.category;
+            if (contactAddressField) contactAddressField.value = contact.address;
+            if (familyNameField) familyNameField.value = contact.familyName;
+            if (firstNameField) firstNameField.value = contact.firstName;
+            if (usageNameField) usageNameField.value = contact.usageName;
+            if (birthDateField) birthDateField.value = contact.birthDate;
+            if (postalCodeField) postalCodeField.value = contact.postalCode;
+            if (taxIncomeField) taxIncomeField.value = contact.taxIncome;
+            if (taxSharesField) taxSharesField.value = contact.taxShares;
+            if (categoryField) categoryField.value = contact.category;
         } else {
-            title.textContent = 'Add Email';
-            const emailForm = document.getElementById('email-form');
-            if (emailForm) {
-                emailForm.reset();
+            title.textContent = 'Add Contact';
+            const contactForm = document.getElementById('contact-form');
+            if (contactForm) {
+                contactForm.reset();
             }
         }
         
         modal.classList.add('show');
     }
 
-    hideEmailModal() {
-        document.getElementById('email-modal').classList.remove('show');
+    hideContactModal() {
+        document.getElementById('contact-modal').classList.remove('show');
         this.currentEditId = null;
     }
 
@@ -427,8 +427,8 @@ class EmailSidebar {
         }
     }
 
-    saveEmail() {
-        const emailAddressField = document.getElementById('email-address');
+    saveContact() {
+        const contactAddressField = document.getElementById('contact-address');
         const familyNameField = document.getElementById('family-name');
         const firstNameField = document.getElementById('first-name');
         const usageNameField = document.getElementById('usage-name');
@@ -439,7 +439,7 @@ class EmailSidebar {
         const categoryField = document.getElementById('category');
         
         const formData = {
-            address: emailAddressField ? emailAddressField.value : '',
+            address: contactAddressField ? contactAddressField.value : '',
             familyName: familyNameField ? familyNameField.value : '',
             firstName: firstNameField ? firstNameField.value : '',
             usageName: usageNameField ? usageNameField.value : '',
@@ -451,42 +451,42 @@ class EmailSidebar {
         };
 
         if (this.currentEditId) {
-            // Edit existing email
-            const index = this.emails.findIndex(e => e.id === this.currentEditId);
+            // Edit existing contact
+            const index = this.contacts.findIndex(c => c.id === this.currentEditId);
             if (index !== -1) {
-                this.emails[index] = { ...this.emails[index], ...formData };
+                this.contacts[index] = { ...this.contacts[index], ...formData };
             }
         } else {
-            // Add new email
-            this.emails.push({
+            // Add new contact
+            this.contacts.push({
                 id: Date.now() + Math.random(),
                 ...formData
             });
         }
 
-        this.saveEmails();
-        this.renderEmailList();
-        this.hideEmailModal();
+        this.saveContacts();
+        this.renderContactList();
+        this.hideContactModal();
     }
 
-    deleteEmail(id) {
-        if (confirm('Are you sure you want to delete this email?')) {
-            this.emails = this.emails.filter(e => e.id !== id);
-            this.saveEmails();
-            this.renderEmailList();
+    deleteContact(id) {
+        if (confirm('Are you sure you want to delete this contact?')) {
+            this.contacts = this.contacts.filter(c => c.id !== id);
+            this.saveContacts();
+            this.renderContactList();
         }
     }
 
-    fillFormWithEmail(emailId) {
-        const email = this.emails.find(e => e.id === emailId);
-        if (!email) return;
+    fillFormWithContact(contactId) {
+        const contact = this.contacts.find(c => c.id === contactId);
+        if (!contact) return;
 
         // Send message to content script to fill the form
         chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
             if (tabs[0]) {
                 chrome.tabs.sendMessage(tabs[0].id, {
                     action: 'fillForm',
-                    data: email
+                    data: contact
                 }, (response) => {
                     if (chrome.runtime.lastError) {
                         console.error('Error sending message:', chrome.runtime.lastError);
@@ -507,55 +507,55 @@ class EmailSidebar {
         });
     }
 
-    filterEmails(searchTerm) {
-        const filtered = this.emails.filter(email => 
-            email.address.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            email.familyName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            email.firstName.toLowerCase().includes(searchTerm.toLowerCase())
+    filterContacts(searchTerm) {
+        const filtered = this.contacts.filter(contact => 
+            contact.address.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            contact.familyName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            contact.firstName.toLowerCase().includes(searchTerm.toLowerCase())
         );
-        this.renderEmailList(filtered);
+        this.renderContactList(filtered);
     }
 
-    renderEmailList(emailsToRender = null) {
-        const emailList = document.getElementById('email-list');
-        const emails = emailsToRender || this.emails;
+    renderContactList(contactsToRender = null) {
+        const contactList = document.getElementById('contact-list');
+        const contacts = contactsToRender || this.contacts;
 
-        if (emails.length === 0) {
-            emailList.innerHTML = `
+        if (contacts.length === 0) {
+            contactList.innerHTML = `
                 <div style="text-align: center; padding: 2rem; color: var(--gray-500);">
-                    <p>No emails found</p>
-                    <p style="font-size: 0.875rem; margin-top: 0.5rem;">Add an email or import from CSV</p>
+                    <p>No contacts found</p>
+                    <p style="font-size: 0.875rem; margin-top: 0.5rem;">Add a contact or import from CSV</p>
                 </div>
             `;
         } else {
-            emailList.innerHTML = emails.map(email => `
-                <div class="email-item clickable" data-email-id="${email.id}">
-                    <div class="email-address">${email.address}</div>
-                    <div class="email-name">${email.firstName} ${email.familyName}</div>
-                    <div class="email-category">${email.category}</div>
+            contactList.innerHTML = contacts.map(contact => `
+                <div class="contact-item clickable" data-contact-id="${contact.id}">
+                    <div class="contact-name">${contact.firstName} ${contact.familyName}</div>
+                    <div class="contact-address">${contact.address}</div>
+                    <div class="contact-category">${contact.category}</div>
                 </div>
             `).join('');
         }
 
-        // Update email count
-        document.getElementById('email-count').textContent = `${emails.length} email${emails.length !== 1 ? 's' : ''}`;
+        // Update contact count
+        document.getElementById('contact-count').textContent = `${contacts.length} contact${contacts.length !== 1 ? 's' : ''}`;
     }
 
-    async loadEmails() {
+    async loadContacts() {
         try {
-            const result = await chrome.storage.local.get(['emails']);
-            this.emails = result.emails || [];
+            const result = await chrome.storage.local.get(['contacts']);
+            this.contacts = result.contacts || [];
         } catch (error) {
-            console.error('Error loading emails:', error);
-            this.emails = [];
+            console.error('Error loading contacts:', error);
+            this.contacts = [];
         }
     }
 
-    async saveEmails() {
+    async saveContacts() {
         try {
-            await chrome.storage.local.set({ emails: this.emails });
+            await chrome.storage.local.set({ contacts: this.contacts });
         } catch (error) {
-            console.error('Error saving emails:', error);
+            console.error('Error saving contacts:', error);
         }
     }
 }
@@ -577,5 +577,5 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
 // Initialize the sidebar when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-    window.emailSidebar = new EmailSidebar();
+    window.formDataSidebar = new FormDataSidebar();
 });

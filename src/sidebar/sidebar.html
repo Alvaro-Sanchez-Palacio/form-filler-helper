@@ -11,7 +11,7 @@
         <header class="sidebar-header">
             <h1>LS FR Helper</h1>
             <div class="header-actions">
-                <button class="add-btn" id="add-email-btn" title="Add Email">+</button>
+                <button class="add-btn" id="add-contact-btn" title="Add Contact">+</button>
                 <button class="header-import-btn" id="import-csv-btn" title="Import CSV">📁</button>
                 <button class="export-btn" id="export-csv-btn" title="Export CSV">💾</button>
             </div>
@@ -19,33 +19,33 @@
         
 
         <div class="form-integration-info">
-            <p>💡 Click on any email item to fill the form with that person's data</p>
+            <p>💡 Click on any contact item to fill the form with that person's data</p>
         </div>
 
         <div class="search-container">
-            <input type="text" id="search-input" placeholder="Search emails...">
+            <input type="text" id="search-input" placeholder="Search contacts...">
         </div>
 
-        <div class="email-list" id="email-list">
-            <!-- Email items will be rendered here -->
+        <div class="contact-list" id="contact-list">
+            <!-- Contact items will be rendered here -->
         </div>
 
         <div class="sidebar-footer">
-            <p id="email-count">0 emails</p>
+            <p id="contact-count">0 contacts</p>
         </div>
     </div>
 
-    <!-- Add/Edit Email Modal -->
-    <div class="modal" id="email-modal">
+    <!-- Add/Edit Contact Modal -->
+    <div class="modal" id="contact-modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 id="modal-title">Add Email</h2>
+                <h2 id="modal-title">Add Contact</h2>
                 <button class="close-btn" id="close-modal">&times;</button>
             </div>
-            <form id="email-form">
+            <form id="contact-form">
                 <div class="form-group">
-                    <label for="email-address">Email Address *</label>
-                    <input type="email" id="email-address" required>
+                    <label for="contact-address">Email Address *</label>
+                    <input type="email" id="contact-address" required>
                 </div>
                 <div class="form-group">
                     <label for="family-name">Family Name *</label>
@@ -78,15 +78,15 @@
                 <div class="form-group">
                     <label for="category">Category</label>
                     <select id="category">
-                        <option value="work">Work</option>
                         <option value="personal">Personal</option>
-                        <option value="newsletter">Newsletter</option>
-                        <option value="social">Social</option>
+                        <option value="business">Business</option>
+                        <option value="vehicle">Vehicle</option>
+                        <option value="tax">Tax</option>
                         <option value="other">Other</option>
                     </select>
                 </div>
                 <div class="modal-actions">
-                    <button type="button" class="cancel-btn" id="cancel-email">Cancel</button>
+                    <button type="button" class="cancel-btn" id="cancel-contact">Cancel</button>
                     <button type="submit" class="save-btn">Save</button>
                 </div>
             </form>

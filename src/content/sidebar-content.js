@@ -12,35 +12,35 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     }
 });
 
-function fillFormWithData(emailData) {
-    console.log('📝 Filling form with data:', emailData.email);
+function fillFormWithData(formData) {
+    console.log('📝 Filling form with data:', formData.address);
     
-    // Map email data to form fields with multiple possible field names
+    // Map form data to form fields with multiple possible field names
     const fieldMappings = {
-        'address': [emailData.address, 'email', 'address'],
-        'individual-type': [emailData.individualType, 'individual-type', 'individual_type', 'type', 'type_personne', 'person_type'],
-        'title': [emailData.title, 'title', 'civility', 'civilite', 'civilité', 'mr_mme'],
-        'family-name': [emailData.familyName, 'family-name', 'family_name', 'lastname', 'last_name', 'nom'],
-        'first-name': [emailData.firstName, 'first-name', 'first_name', 'firstname', 'prenom', 'prénom'],
-        'domicile': [emailData.domicile, 'domicile', 'residence', 'résidence'],
-        'postal-code': [emailData.postalCode, 'postal-code', 'postal_code', 'zipcode', 'zip_code', 'code_postal'],
-        'tax-income': [emailData.taxIncome, 'tax-income', 'tax_income', 'income', 'revenu', 'revenus'],
-        'usage-name': [emailData.usageName, 'usage-name', 'usage_name', 'nickname', 'pseudo'],
-        'birth-date': [emailData.birthDate, 'birth-date', 'birth_date', 'date_naissance', 'dob', 'date_naiss'],
-        'tax-shares': [emailData.taxShares, 'tax-shares', 'tax_shares', 'shares', 'parts', 'parts_fiscales'],
-        'vehicle-type': [emailData.vehicleType, 'vehicle-type', 'vehicle_type', 'type_vehicule', 'type_véhicule'],
-        'national-type': [emailData.nationalType, 'national-type', 'national_type', 'type_national'],
-        'vehicle-category': [emailData.vehicleCategory, 'vehicle-category', 'vehicle_category', 'categorie_vehicule', 'catégorie_véhicule'],
-        'make': [emailData.make, 'make', 'marque', 'brand'],
-        'model': [emailData.model, 'model', 'modele', 'modèle'],
-        'energy-type': [emailData.energyType, 'energy-type', 'energy_type', 'type_energie', 'type_énergie'],
-        'acquisition-type': [emailData.acquisitionType, 'acquisition-type', 'acquisition_type', 'type_acquisition'],
-        'acquisition-cost': [emailData.acquisitionCost, 'acquisition-cost', 'acquisition_cost', 'prix_acquisition'],
-        'order-number': [emailData.orderNumber, 'order-number', 'order_number', 'numero_commande', 'numéro_commande'],
-        'order-date': [emailData.orderDate, 'order-date', 'order_date', 'date_commande'],
-        'battery-value': [emailData.batteryValue, 'battery-value', 'battery_value', 'valeur_batterie'],
-        'invoice-date': [emailData.invoiceDate, 'invoice-date', 'invoice_date', 'date_facture'],
-        'order-document': [emailData.orderDocument, 'order-document', 'order_document', 'document_commande']
+        'address': [formData.address, 'email', 'address'],
+        'individual-type': [formData.individualType, 'individual-type', 'individual_type', 'type', 'type_personne', 'person_type'],
+        'title': [formData.title, 'title', 'civility', 'civilite', 'civilité', 'mr_mme'],
+        'family-name': [formData.familyName, 'family-name', 'family_name', 'lastname', 'last_name', 'nom'],
+        'first-name': [formData.firstName, 'first-name', 'first_name', 'firstname', 'prenom', 'prénom'],
+        'domicile': [formData.domicile, 'domicile', 'residence', 'résidence'],
+        'postal-code': [formData.postalCode, 'postal-code', 'postal_code', 'zipcode', 'zip_code', 'code_postal'],
+        'tax-income': [formData.taxIncome, 'tax-income', 'tax_income', 'income', 'revenu', 'revenus'],
+        'usage-name': [formData.usageName, 'usage-name', 'usage_name', 'nickname', 'pseudo'],
+        'birth-date': [formData.birthDate, 'birth-date', 'birth_date', 'date_naissance', 'dob', 'date_naiss'],
+        'tax-shares': [formData.taxShares, 'tax-shares', 'tax_shares', 'shares', 'parts', 'parts_fiscales'],
+        'vehicle-type': [formData.vehicleType, 'vehicle-type', 'vehicle_type', 'type_vehicule', 'type_véhicule'],
+        'national-type': [formData.nationalType, 'national-type', 'national_type', 'type_national'],
+        'vehicle-category': [formData.vehicleCategory, 'vehicle-category', 'vehicle_category', 'categorie_vehicule', 'catégorie_véhicule'],
+        'make': [formData.make, 'make', 'marque', 'brand'],
+        'model': [formData.model, 'model', 'modele', 'modèle'],
+        'energy-type': [formData.energyType, 'energy-type', 'energy_type', 'type_energie', 'type_énergie'],
+        'acquisition-type': [formData.acquisitionType, 'acquisition-type', 'acquisition_type', 'type_acquisition'],
+        'acquisition-cost': [formData.acquisitionCost, 'acquisition-cost', 'acquisition_cost', 'prix_acquisition'],
+        'order-number': [formData.orderNumber, 'order-number', 'order_number', 'numero_commande', 'numéro_commande'],
+        'order-date': [formData.orderDate, 'order-date', 'order_date', 'date_commande'],
+        'battery-value': [formData.batteryValue, 'battery-value', 'battery_value', 'valeur_batterie'],
+        'invoice-date': [formData.invoiceDate, 'invoice-date', 'invoice_date', 'date_facture'],
+        'order-document': [formData.orderDocument, 'order-document', 'order_document', 'document_commande']
     };
 
     let fieldsFound = 0;
@@ -131,9 +131,9 @@ function fillFormWithData(emailData) {
     console.log(`📊 Summary: ${fieldsFilled}/${fieldsFound} fields filled`);
     
     // Handle special cases for name fields
-    if (emailData.familyName && !emailData.firstName) {
+    if (formData.familyName && !formData.firstName) {
         // Try to extract first name from family name if it contains both
-        const nameParts = emailData.familyName.split(' ');
+        const nameParts = formData.familyName.split(' ');
         if (nameParts.length >= 2) {
             const firstNameField = document.getElementById('first-name');
             const familyNameField = document.getElementById('family-name');
