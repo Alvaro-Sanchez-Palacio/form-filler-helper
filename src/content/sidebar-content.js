@@ -363,7 +363,9 @@ function fillFormWithData(formData) {
                 
                 if (isRadioGroup) {
                     // Handle radio button/checkbox groups with intelligent matching
+                    console.log(`🔍 Processing ${field.type} group: ${field.name}, value: ${value}`);
                     const matchResult = matchFormValue(field, value, isRadioGroup);
+                    console.log(`🔍 Match result:`, matchResult);
                     
                     if (matchResult.success) {
                         const groupSelector = `input[type="radio"][name="${field.name}"], input[type="checkbox"][name="${field.name}"]`;
