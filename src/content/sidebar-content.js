@@ -259,6 +259,27 @@ function matchFormValue(field, value, isRadioGroup) {
             return { success: true, matchedValue: value, matchedOption: option };
         }
     }
+
+    // Try matching by element id (useful when radios have no value attribute)
+    const normalized = String(value).trim().toLowerCase();
+    for (const option of options) {
+        if (option.id && option.id.toLowerCase() === normalized) {
+            return { success: true, matchedValue: option.id, matchedOption: option };
+        }
+    }
+    for (const option of options) {
+        if (option.id && option.id.toLowerCase().includes(normalized)) {
+            return { success: true, matchedValue: option.id, matchedOption: option };
+        }
+    }
+
+    // Try numeric index (e.g., "1" => first option, "2" => second option)
+    if (/^\d+$/.test(normalized)) {
+        const idx = parseInt(normalized, 10) - 1;
+        if (idx >= 0 && idx < options.length) {
+            return { success: true, matchedValue: options[idx].id || options[idx].value, matchedOption: options[idx] };
+        }
+    }
     
     // Try case-insensitive match
     for (const option of options) {
