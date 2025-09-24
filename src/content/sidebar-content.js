@@ -285,10 +285,17 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 });
 
 function fillFormWithData(formData) {
-    console.log('📝 Filling form with data:', formData.address);
+    console.log('📝 Filling form with data:', formData);
+    console.log('📝 Form data structure:', {
+        hasData: !!formData.data,
+        hasCsvHeaders: !!formData.csvHeaders,
+        csvHeaders: formData.csvHeaders,
+        dataKeys: formData.data ? Object.keys(formData.data) : 'no data object'
+    });
     
     // Generate dynamic field mappings from CSV data
     const fieldMappings = generateDynamicFieldMappings(formData);
+    console.log('📝 Generated field mappings:', fieldMappings);
 
     let fieldsFound = 0;
     let fieldsFilled = 0;
@@ -361,6 +368,17 @@ function fillFormWithData(formData) {
 
     console.log(`📊 Summary: ${fieldsFilled}/${fieldsFound} fields filled`);
     
+    // Return result for debugging
+    const result = {
+        success: fieldsFilled > 0,
+        fieldsFound,
+        fieldsFilled,
+        fieldMappings: Object.keys(fieldMappings),
+        errors: []
+    };
+    
+    console.log('📊 Form filling result:', result);
+    
     // Handle special cases for name fields
     const familyName = formData.data ? formData.data['family-name'] || formData.data['family_name'] || formData.data['last_name'] : formData.familyName;
     const firstName = formData.data ? formData.data['first-name'] || formData.data['first_name'] : formData.firstName;
@@ -386,6 +404,8 @@ function fillFormWithData(formData) {
 
     // Set default values for radio buttons if not already selected
     setDefaultRadioValues();
+    
+    return result;
 }
 
 function highlightField(field) {

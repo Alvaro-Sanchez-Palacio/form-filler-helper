@@ -452,30 +452,45 @@ class FormDataSidebar {
 
     fillFormWithContact(contactId) {
         const contact = this.contacts.find(c => c.id === contactId);
-        if (!contact) return;
+        if (!contact) {
+            console.error('Contact not found with ID:', contactId);
+            return;
+        }
+
+        console.log('📤 Sending contact data to content script:', contact);
+        console.log('📤 Contact structure:', {
+            hasData: !!contact.data,
+            hasCsvHeaders: !!contact.csvHeaders,
+            csvHeaders: contact.csvHeaders,
+            dataKeys: contact.data ? Object.keys(contact.data) : 'no data object'
+        });
 
         // Send message to content script to fill the form
         chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
             if (tabs[0]) {
+                console.log('📤 Sending message to tab:', tabs[0].id, tabs[0].url);
                 chrome.tabs.sendMessage(tabs[0].id, {
                     action: 'fillForm',
                     data: contact
                 }, (response) => {
                     if (chrome.runtime.lastError) {
-                        console.error('Error sending message:', chrome.runtime.lastError);
+                        console.error('❌ Error sending message:', chrome.runtime.lastError);
                         NotificationSystem.show('Error filling form. Make sure you are on a page with form fields.', 'error');
                     } else if (response && response.success) {
-                        console.log(`Form filled successfully: ${response.fieldsFilled} fields filled`);
+                        console.log(`✅ Form filled successfully: ${response.fieldsFilled} fields filled`);
                         if (response.fieldsFilled === 0) {
                             NotificationSystem.show('No form fields were found to fill. Check the console for details.', 'warning');
                         } else {
                             NotificationSystem.show(`Form filled successfully! ${response.fieldsFilled} fields were filled.`, 'success');
                         }
                     } else {
-                        console.log('Form filling response:', response);
+                        console.log('⚠️ Form filling response:', response);
                         NotificationSystem.show('Form filling completed, but some fields may not have been found.', 'warning');
                     }
                 });
+            } else {
+                console.error('❌ No active tab found');
+                NotificationSystem.show('No active tab found.', 'error');
             }
         });
     }
