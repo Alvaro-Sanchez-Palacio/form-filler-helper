@@ -392,6 +392,42 @@ function fillFormWithData(formData) {
                     } else {
                         console.log(`⚠️ Could not determine checkbox state for ${field.id || field.name} with value: ${value}`);
                     }
+                } else if (field.tagName === 'SELECT') {
+                    // Handle select dropdowns
+                    const options = field.querySelectorAll('option');
+                    let matched = false;
+                    
+                    // Try exact value match first
+                    for (const option of options) {
+                        if (option.value === value) {
+                            option.selected = true;
+                            field.dispatchEvent(new Event('change', { bubbles: true }));
+                            highlightField(field);
+                            fieldsFilled++;
+                            console.log(`✅ Select: ${fieldType} = ${value} (exact match)`);
+                            matched = true;
+                            break;
+                        }
+                    }
+                    
+                    // Try text content match if no exact value match
+                    if (!matched) {
+                        for (const option of options) {
+                            if (option.textContent.trim() === value) {
+                                option.selected = true;
+                                field.dispatchEvent(new Event('change', { bubbles: true }));
+                                highlightField(field);
+                                fieldsFilled++;
+                                console.log(`✅ Select: ${fieldType} = ${value} (text match)`);
+                                matched = true;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    if (!matched) {
+                        console.log(`⚠️ No matching option found for select ${fieldType} with value: ${value}`);
+                    }
                 } else if (field.value !== undefined) {
                     // Handle regular input fields
                     if (field.type === 'file') {
