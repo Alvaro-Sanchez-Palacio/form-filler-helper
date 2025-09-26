@@ -1,6 +1,6 @@
 {
   "name": "form-filler-helper",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Automated form filling Chrome extension for Form Filler Helper",
   "main": "src/background/background.js",
   "scripts": {
