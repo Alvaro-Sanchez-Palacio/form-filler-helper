@@ -1,5 +1,6 @@
 const path = require('path');
 const CopyPlugin = require('copy-webpack-plugin');
+const packageJson = require('./package.json');
 
 module.exports = {
   entry: {
@@ -50,6 +51,8 @@ module.exports = {
           to: 'manifest.json',
           transform(content) {
             const manifest = JSON.parse(content.toString());
+            // Sync version from package.json
+            manifest.version = packageJson.version;
             // Fix paths in manifest for built files
             manifest.content_scripts[0].js = ['sidebar-content.js'];
             manifest.side_panel.default_path = 'sidebar.html';
