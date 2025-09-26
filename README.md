@@ -12,10 +12,6 @@ A Chrome extension that provides automated form filling functionality to help us
 - **Intelligent Form Analysis**: Automatically detects form fields, types, and all options
 - **Comprehensive Test Data**: Generates realistic random data for all field types
 - **CSV Import/Export**: Import contact data from CSV files or export existing data
-- **Professional UI**: Clean, business-ready interface with solid colors
-- **Enhanced Contact Cards**: Dynamic content display with eye icon for full details
-- **Smart Field Detection**: Advanced field matching for checkboxes, radios, and dropdowns
-- **Notification Management**: Professional notification system with close-all functionality
 
 ## Installation
 
