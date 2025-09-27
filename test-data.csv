@@ -1,0 +1,6 @@
+first-name,last-name,email,phone,company,job-title,country,newsletter,interests,comments
+John,Smith,john.smith@example.com,+1-555-123-4567,Acme Corp,Software Engineer,us,yes,"technology,business","Great product, looking forward to using it!"
+Jane,Doe,jane.doe@example.com,+1-555-987-6543,Tech Solutions,Product Manager,uk,no,"design,business","Interested in learning more about your services."
+Mike,Johnson,mike.johnson@example.com,+1-555-456-7890,Global Industries,UX Designer,ca,yes,"technology,design","Would love to see a demo of your platform."
+Sarah,Williams,sarah.williams@example.com,+1-555-321-0987,Innovation Inc,Marketing Manager,au,no,"business,design","Please send me more information about pricing."
+David,Brown,david.brown@example.com,+1-555-654-3210,Future Systems,Data Analyst,de,yes,"technology,business","Very impressed with your company's approach."

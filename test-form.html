@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Form for Field Mapping</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .highlight {
+            background-color: #ffffcc !important;
+            border: 2px solid #ffcc00 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>Test Form for Field Mapping</h1>
+        <p>This form is designed to test the field mapping functionality of the Form Filler Helper extension.</p>
+        
+        <form id="test-form">
+            <div class="form-group">
+                <label for="first-name">First Name:</label>
+                <input type="text" id="first-name" name="first-name" placeholder="Enter your first name">
+            </div>
+            
+            <div class="form-group">
+                <label for="last-name">Last Name:</label>
+                <input type="text" id="last-name" name="last-name" placeholder="Enter your last name">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email Address:</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">Phone Number:</label>
+                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number">
+            </div>
+            
+            <div class="form-group">
+                <label for="company">Company:</label>
+                <input type="text" id="company" name="company" placeholder="Enter your company name">
+            </div>
+            
+            <div class="form-group">
+                <label for="job-title">Job Title:</label>
+                <input type="text" id="job-title" name="job-title" placeholder="Enter your job title">
+            </div>
+            
+            <div class="form-group">
+                <label for="country">Country:</label>
+                <select id="country" name="country">
+                    <option value="">Select a country</option>
+                    <option value="us">United States</option>
+                    <option value="uk">United Kingdom</option>
+                    <option value="ca">Canada</option>
+                    <option value="au">Australia</option>
+                    <option value="de">Germany</option>
+                    <option value="fr">France</option>
+                    <option value="es">Spain</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Newsletter Subscription:</label>
+                <div>
+                    <input type="radio" id="newsletter-yes" name="newsletter" value="yes">
+                    <label for="newsletter-yes" style="display: inline; margin-left: 5px;">Yes, subscribe me</label>
+                </div>
+                <div>
+                    <input type="radio" id="newsletter-no" name="newsletter" value="no">
+                    <label for="newsletter-no" style="display: inline; margin-left: 5px;">No, thanks</label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Interests (check all that apply):</label>
+                <div>
+                    <input type="checkbox" id="interest-tech" name="interests" value="technology">
+                    <label for="interest-tech" style="display: inline; margin-left: 5px;">Technology</label>
+                </div>
+                <div>
+                    <input type="checkbox" id="interest-business" name="interests" value="business">
+                    <label for="interest-business" style="display: inline; margin-left: 5px;">Business</label>
+                </div>
+                <div>
+                    <input type="checkbox" id="interest-design" name="interests" value="design">
+                    <label for="interest-design" style="display: inline; margin-left: 5px;">Design</label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="comments">Additional Comments:</label>
+                <textarea id="comments" name="comments" rows="4" placeholder="Any additional comments or questions?"></textarea>
+            </div>
+            
+            <button type="submit">Submit Form</button>
+        </form>
+    </div>
+
+    <script>
+        // Add form submission handler
+        document.getElementById('test-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Form submitted! (This is just a test form)');
+        });
+    </script>
+</body>
+</html>

@@ -11,7 +11,7 @@
         <header class="sidebar-header">
             <h1>Form Filler Helper</h1>
             <div class="header-actions">
-                <button class="add-btn" id="generate-csv-btn" title="Generate CSV from Form">+</button>
+                <button class="add-btn" id="field-mapper-btn" title="Map CSV Fields to Form Fields">+</button>
                 <button class="header-import-btn" id="generate-contacts-btn" title="Generate Random Contacts">🎲</button>
                 <button class="header-import-btn" id="import-csv-btn" title="Import CSV">📁</button>
                 <button class="export-btn" id="export-csv-btn" title="Export CSV">💾</button>
@@ -80,6 +80,44 @@
                 </div>
                 
                 <button class="import-btn" id="process-csv-btn">Import</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Field Mapping Modal -->
+    <div class="modal" id="field-mapping-modal">
+        <div class="modal-content field-mapping-content">
+            <div class="modal-header">
+                <h3>Field Mapping</h3>
+                <button class="close-btn" id="close-field-mapping">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="mapping-container">
+                    <div class="mapping-column">
+                        <h4>Form Fields</h4>
+                        <div class="field-list" id="form-fields-list">
+                            <!-- Form fields will be populated here -->
+                        </div>
+                    </div>
+                    <div class="mapping-column">
+                        <h4>Mappings</h4>
+                        <div class="mapping-area" id="mapping-area">
+                            <div class="mapping-placeholder">
+                                <p>Drag fields here to create mappings</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mapping-column">
+                        <h4>CSV Fields</h4>
+                        <div class="field-list" id="csv-fields-list">
+                            <!-- CSV fields will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn" id="close-field-mapping-btn">Close</button>
+                <button type="button" class="save-btn" id="save-mappings-btn">Save Mappings</button>
             </div>
         </div>
     </div>

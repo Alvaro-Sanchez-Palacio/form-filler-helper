@@ -120,6 +120,9 @@ class FormDataSidebar {
     constructor() {
         this.contacts = [];
         this.currentEditId = null;
+        this.currentFormFields = [];
+        this.currentMappings = [];
+        this.pendingMapping = null;
         this.init();
     }
 
@@ -130,9 +133,9 @@ class FormDataSidebar {
     }
 
     setupEventListeners() {
-        // Generate CSV button
-        document.getElementById('generate-csv-btn').addEventListener('click', () => {
-            this.generateCSVFromForm();
+        // Field Mapper button
+        document.getElementById('field-mapper-btn').addEventListener('click', () => {
+            this.showFieldMappingModal();
         });
 
         // Generate Random Contacts button
@@ -172,6 +175,20 @@ class FormDataSidebar {
             this.hideCsvImportModal();
         });
 
+        // Field mapping modal close buttons
+        document.getElementById('close-field-mapping').addEventListener('click', () => {
+            this.hideFieldMappingModal();
+        });
+
+        document.getElementById('close-field-mapping-btn').addEventListener('click', () => {
+            this.hideFieldMappingModal();
+        });
+
+        // Save mappings button
+        document.getElementById('save-mappings-btn').addEventListener('click', () => {
+            this.saveFieldMappings();
+        });
+
         // CSV file handling
         this.setupCsvFileHandling();
         
@@ -206,6 +223,7 @@ class FormDataSidebar {
             if (e.target.classList.contains('modal')) {
                 this.hideCsvImportModal();
                 this.hideContactDetailsModal();
+                this.hideFieldMappingModal();
             }
         });
 
@@ -1078,6 +1096,284 @@ class FormDataSidebar {
         const searchInput = document.getElementById('search-input');
         if (searchInput.value) {
             searchInput.value = '';
+        }
+    }
+
+    // Field Mapping Methods
+    async showFieldMappingModal() {
+        try {
+            // Get form fields from the current page
+            const response = await this.sendMessageToContentScript({ action: 'getFormFields' });
+            
+            if (response && response.success) {
+                this.currentFormFields = response.fields;
+                this.currentMappings = await this.loadFieldMappings();
+                this.renderFieldMappingModal();
+                
+                const modal = document.getElementById('field-mapping-modal');
+                if (modal) {
+                    modal.classList.add('show');
+                }
+            } else {
+                NotificationSystem.show('Could not detect form fields. Make sure you are on a page with a form.', 'warning');
+            }
+        } catch (error) {
+            console.error('Error getting form fields:', error);
+            NotificationSystem.show('Error detecting form fields: ' + error.message, 'error');
+        }
+    }
+
+    hideFieldMappingModal() {
+        const modal = document.getElementById('field-mapping-modal');
+        if (modal) {
+            modal.classList.remove('show');
+        }
+    }
+
+    renderFieldMappingModal() {
+        this.renderFormFields();
+        this.renderCsvFields();
+        this.renderMappings();
+        this.setupDragAndDrop();
+    }
+
+    renderFormFields() {
+        const formFieldsList = document.getElementById('form-fields-list');
+        if (!formFieldsList || !this.currentFormFields) return;
+
+        formFieldsList.innerHTML = this.currentFormFields.map(field => {
+            const isMapped = this.currentMappings.some(mapping => mapping.formField === field.name);
+            return `
+                <div class="field-item ${isMapped ? 'mapped' : ''}" 
+                     data-field-type="form" 
+                     data-field-name="${field.name}"
+                     data-field-type-attr="${field.type}"
+                     draggable="${isMapped ? 'false' : 'true'}">
+                    <div class="field-name">${field.name}</div>
+                    <div class="field-type">${field.type}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    renderCsvFields() {
+        const csvFieldsList = document.getElementById('csv-fields-list');
+        if (!csvFieldsList) return;
+
+        // Get unique CSV field names from all contacts
+        const csvFields = new Set();
+        this.contacts.forEach(contact => {
+            if (contact.data) {
+                Object.keys(contact.data).forEach(key => csvFields.add(key));
+            }
+        });
+
+        const csvFieldsArray = Array.from(csvFields).sort();
+        
+        csvFieldsList.innerHTML = csvFieldsArray.map(fieldName => {
+            const isMapped = this.currentMappings.some(mapping => mapping.csvField === fieldName);
+            return `
+                <div class="field-item ${isMapped ? 'mapped' : ''}" 
+                     data-field-type="csv" 
+                     data-field-name="${fieldName}"
+                     draggable="${isMapped ? 'false' : 'true'}">
+                    <div class="field-name">${fieldName}</div>
+                    <div class="field-type">CSV</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    renderMappings() {
+        const mappingArea = document.getElementById('mapping-area');
+        if (!mappingArea) return;
+
+        if (this.currentMappings.length === 0) {
+            mappingArea.innerHTML = `
+                <div class="mapping-placeholder">
+                    <p>Drag fields here to create mappings</p>
+                </div>
+            `;
+            return;
+        }
+
+        mappingArea.innerHTML = this.currentMappings.map(mapping => `
+            <div class="mapping-item" data-mapping-id="${mapping.id}">
+                <div class="field-name">${mapping.csvField}</div>
+                <div class="mapping-arrow">→</div>
+                <div class="field-name">${mapping.formField}</div>
+                <button class="mapping-remove" data-mapping-id="${mapping.id}">×</button>
+            </div>
+        `).join('');
+    }
+
+    setupDragAndDrop() {
+        // Remove existing event listeners
+        document.querySelectorAll('.field-item').forEach(item => {
+            item.removeEventListener('dragstart', this.handleDragStart);
+            item.removeEventListener('dragend', this.handleDragEnd);
+        });
+
+        document.querySelectorAll('.mapping-area').forEach(area => {
+            area.removeEventListener('dragover', this.handleDragOver);
+            area.removeEventListener('drop', this.handleDrop);
+            area.removeEventListener('dragenter', this.handleDragEnter);
+            area.removeEventListener('dragleave', this.handleDragLeave);
+        });
+
+        document.querySelectorAll('.mapping-remove').forEach(btn => {
+            btn.removeEventListener('click', this.handleRemoveMapping);
+        });
+
+        // Add new event listeners
+        document.querySelectorAll('.field-item').forEach(item => {
+            item.addEventListener('dragstart', this.handleDragStart.bind(this));
+            item.addEventListener('dragend', this.handleDragEnd.bind(this));
+        });
+
+        document.querySelectorAll('.mapping-area').forEach(area => {
+            area.addEventListener('dragover', this.handleDragOver.bind(this));
+            area.addEventListener('drop', this.handleDrop.bind(this));
+            area.addEventListener('dragenter', this.handleDragEnter.bind(this));
+            area.addEventListener('dragleave', this.handleDragLeave.bind(this));
+        });
+
+        document.querySelectorAll('.mapping-remove').forEach(btn => {
+            btn.addEventListener('click', this.handleRemoveMapping.bind(this));
+        });
+    }
+
+    handleDragStart(e) {
+        const fieldItem = e.target.closest('.field-item');
+        if (!fieldItem) return;
+
+        e.dataTransfer.setData('text/plain', JSON.stringify({
+            fieldType: fieldItem.dataset.fieldType,
+            fieldName: fieldItem.dataset.fieldName,
+            fieldTypeAttr: fieldItem.dataset.fieldTypeAttr
+        }));
+
+        fieldItem.classList.add('dragging');
+    }
+
+    handleDragEnd(e) {
+        const fieldItem = e.target.closest('.field-item');
+        if (fieldItem) {
+            fieldItem.classList.remove('dragging');
+        }
+    }
+
+    handleDragOver(e) {
+        e.preventDefault();
+    }
+
+    handleDragEnter(e) {
+        e.preventDefault();
+        const mappingArea = e.target.closest('.mapping-area');
+        if (mappingArea) {
+            mappingArea.classList.add('drop-zone-active');
+        }
+    }
+
+    handleDragLeave(e) {
+        const mappingArea = e.target.closest('.mapping-area');
+        if (mappingArea && !mappingArea.contains(e.relatedTarget)) {
+            mappingArea.classList.remove('drop-zone-active');
+        }
+    }
+
+    handleDrop(e) {
+        e.preventDefault();
+        const mappingArea = e.target.closest('.mapping-area');
+        if (!mappingArea) return;
+
+        mappingArea.classList.remove('drop-zone-active');
+
+        try {
+            const dragData = JSON.parse(e.dataTransfer.getData('text/plain'));
+            
+            // Check if we already have a mapping for this field
+            const existingMapping = this.currentMappings.find(mapping => 
+                mapping.formField === dragData.fieldName || mapping.csvField === dragData.fieldName
+            );
+
+            if (existingMapping) {
+                NotificationSystem.show('This field is already mapped. Remove the existing mapping first.', 'warning');
+                return;
+            }
+
+            // If this is the first field being dropped, we need to wait for the second field
+            if (this.pendingMapping === null) {
+                this.pendingMapping = dragData;
+                NotificationSystem.show(`Now drag a ${dragData.fieldType === 'form' ? 'CSV' : 'form'} field to complete the mapping.`, 'info');
+                return;
+            }
+
+            // Complete the mapping
+            if (this.pendingMapping.fieldType !== dragData.fieldType) {
+                const mapping = {
+                    id: Date.now() + Math.random(),
+                    csvField: this.pendingMapping.fieldType === 'csv' ? this.pendingMapping.fieldName : dragData.fieldName,
+                    formField: this.pendingMapping.fieldType === 'form' ? this.pendingMapping.fieldName : dragData.fieldName
+                };
+
+                this.currentMappings.push(mapping);
+                this.pendingMapping = null;
+                this.renderFormFields();
+                this.renderCsvFields();
+                this.renderMappings();
+                this.setupDragAndDrop();
+                
+                NotificationSystem.show('Field mapping created successfully!', 'success');
+            } else {
+                NotificationSystem.show('Please drag a field from the other column to create a mapping.', 'warning');
+            }
+        } catch (error) {
+            console.error('Error handling drop:', error);
+            NotificationSystem.show('Error creating mapping: ' + error.message, 'error');
+        }
+    }
+
+    handleRemoveMapping(e) {
+        const mappingId = e.target.dataset.mappingId;
+        if (!mappingId) return;
+
+        this.currentMappings = this.currentMappings.filter(mapping => mapping.id != mappingId);
+        this.renderFormFields();
+        this.renderCsvFields();
+        this.renderMappings();
+        this.setupDragAndDrop();
+        
+        NotificationSystem.show('Mapping removed successfully!', 'success');
+    }
+
+    async saveFieldMappings() {
+        try {
+            await this.saveFieldMappingsToStorage(this.currentMappings);
+            NotificationSystem.show('Field mappings saved successfully!', 'success');
+            this.hideFieldMappingModal();
+        } catch (error) {
+            console.error('Error saving mappings:', error);
+            NotificationSystem.show('Error saving mappings: ' + error.message, 'error');
+        }
+    }
+
+    async loadFieldMappings() {
+        try {
+            const result = await chrome.storage.local.get(['fieldMappings']);
+            return result.fieldMappings || [];
+        } catch (error) {
+            console.error('Error loading field mappings:', error);
+            return [];
+        }
+    }
+
+    async saveFieldMappingsToStorage(mappings) {
+        try {
+            await chrome.storage.local.set({ fieldMappings: mappings });
+        } catch (error) {
+            console.error('Error saving field mappings to storage:', error);
+            throw error;
         }
     }
 }

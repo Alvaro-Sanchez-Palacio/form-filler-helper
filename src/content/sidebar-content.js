@@ -658,9 +658,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         sendResponse({ success: true, message: 'Content script ready' });
         break;
     case 'fillForm': {
-        const result = fillFormWithData(request.data);
-        sendResponse(result);
-        break;
+        fillFormWithData(request.data).then(result => {
+            sendResponse(result);
+        }).catch(error => {
+            sendResponse({ success: false, error: error.message });
+        });
+        return true; // Keep message channel open for async response
     }
     case 'generateCSV':
         try {
@@ -679,12 +682,41 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             });
         }
         break;
+    case 'getFormFields':
+        try {
+            const formFields = analyzeFormFields();
+            sendResponse({ 
+                success: true, 
+                fields: formFields
+            });
+        } catch (error) {
+            sendResponse({ 
+                success: false, 
+                error: error.message 
+            });
+        }
+        break;
     default:
         sendResponse({ error: 'Unknown action' });
     }
 });
 
-function fillFormWithData(formData) {
+// Generate field mappings from saved user mappings
+function generateMappingsFromSaved(formData, savedMappings) {
+    const fieldMappings = {};
+    
+    savedMappings.forEach(mapping => {
+        const csvValue = formData.data[mapping.csvField];
+        if (csvValue && csvValue.toString().trim() !== '') {
+            // Create mapping entry with the form field name as the key
+            fieldMappings[mapping.formField] = [csvValue, mapping.formField];
+        }
+    });
+    
+    return fieldMappings;
+}
+
+async function fillFormWithData(formData) {
     console.log('📝 Filling form with data:', formData);
     console.log('📝 Form data structure:', {
         hasData: !!formData.data,
@@ -693,9 +725,25 @@ function fillFormWithData(formData) {
         dataKeys: formData.data ? Object.keys(formData.data) : 'no data object'
     });
     
-    // Generate dynamic field mappings from CSV data
-    const fieldMappings = generateDynamicFieldMappings(formData);
-    console.log('📝 Generated field mappings:', fieldMappings);
+    // Load saved field mappings
+    let savedMappings = [];
+    try {
+        const result = await chrome.storage.local.get(['fieldMappings']);
+        savedMappings = result.fieldMappings || [];
+        console.log('📝 Loaded saved field mappings:', savedMappings);
+    } catch (error) {
+        console.warn('⚠️ Could not load saved field mappings:', error);
+    }
+    
+    // Use saved mappings if available, otherwise fall back to dynamic mappings
+    let fieldMappings;
+    if (savedMappings.length > 0) {
+        fieldMappings = generateMappingsFromSaved(formData, savedMappings);
+        console.log('📝 Using saved field mappings:', fieldMappings);
+    } else {
+        fieldMappings = generateDynamicFieldMappings(formData);
+        console.log('📝 Using dynamic field mappings:', fieldMappings);
+    }
 
     let fieldsFound = 0;
     let fieldsFilled = 0;
